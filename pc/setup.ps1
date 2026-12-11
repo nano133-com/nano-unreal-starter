@@ -5,7 +5,8 @@
 # computer: stop at the first error and read it.
 #
 # What it does:
-#   Installs Git, Python, Visual Studio 2022 with its C++ game workloads, the Epic Games Launcher, and Emscripten 6.0.10.
+#   Installs Git, Python, Visual Studio 2022 with its C++ game workloads, the Epic Games Launcher, Emscripten 6.0.10,
+#   and Node.js when Emscripten's own is not on the path.
 # What it does NOT do (a person does these, after it):
 #   1. Open the Epic Games Launcher, sign in, and install Unreal Engine 5.9.0.
 #   2. In the Launcher, open the engine's Options and add the web target platform. Without it the engine does not know
@@ -33,6 +34,10 @@ if (-not (Test-Path "C:\emsdk")) { git clone https://github.com/emscripten-core/
 & C:\emsdk\emsdk.bat install 6.0.10
 & C:\emsdk\emsdk.bat activate 6.0.10 --permanent
 Get-Content C:\emsdk\upstream\emscripten\emscripten-version.txt
+
+# Node.js, for the web side (web\). Emscripten brings its own Node.js and puts it on the path (open a new PowerShell to
+# see it). Only when that one is not found: the current long-term version.
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) { winget install --id OpenJS.NodeJS.LTS -e --scope machine --accept-package-agreements }
 
 Write-Host ""
 Write-Host "Done. Free space on C: in GB (the first build computer used about 80 in all: these programs, the engine and the builds):"

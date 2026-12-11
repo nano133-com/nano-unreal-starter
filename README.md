@@ -85,7 +85,8 @@ plays the same.
 - A Windows 10 or 11 computer with about 80 GB free on a solid-state drive. A mid-range gaming PC of 2020 is enough.
 - Unreal Engine 5.9.0 from the Epic Games Launcher, **with the web target platform added in the engine's Options**.
 - Visual Studio 2022 with the C++ game workloads, and Emscripten 6.0.10 exactly. `pc\setup.ps1` installs both.
-- Node.js 22 or later, and a free Cloudflare account, for `web/`.
+- Node.js 22 or later, for `web/`. Emscripten brings one and puts it on the path.
+- A free Cloudflare account, when the game goes online.
 - A browser with WebGPU (Chrome, Edge, Safari 26).
 
 ## Build and run
