@@ -1,0 +1,38 @@
+{
+  "name": "nano-unreal-starter-web",
+  "version": "0.0.1",
+  "private": true,
+  "description": "The web side of the nano133 Unreal starter: a Cloudflare Worker that serves an Unreal Engine web build and sells looks for Nano (XNO) with the nano133 kit. No keys on the server.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "vite build && vite build --config vite.admin.config.ts",
+    "game": "node scripts/put-game.mjs",
+    "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --local",
+    "deploy": "npm run build && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.client.json --noEmit",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "@nano133/nanoterra": "^0.20.0",
+    "@nano133/signin": "^0.5.0",
+    "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261006.1",
+    "@noble/curves": "2.5.0",
+    "@noble/hashes": "2.5.0",
+    "@types/node": "24.19.0",
+    "@types/three": "0.186.0",
+    "miniflare": "5.20261006.1-alpha",
+    "nanocurrency-web": "2.0.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.4",
+    "vitest": "5.0.3",
+    "wrangler": "4.149.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,27 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Nano Page",
+	"Description": "The game's half of a bridge to its web page, for an Unreal Engine web build: one line of state each way, and the nano133 kit's character (built by the page, drawn by the game).",
+	"Category": "Web",
+	"CreatedBy": "nano133",
+	"CreatedByURL": "https://nano133.com",
+	"DocsURL": "https://github.com/nano133-com/nano-unreal-starter",
+	"CanContainContent": true,
+	"IsBetaVersion": true,
+	"Installed": false,
+	"Modules": [
+		{
+			"Name": "NanoPage",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ProceduralMeshComponent",
+			"Enabled": true
+		}
+	]
+}

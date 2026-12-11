@@ -1,0 +1,118 @@
+/* The shop's own parts on the Unreal Engine page. Phones first: every key is 48 px or more each way, and the bar keeps
+   out of the phone's notch. The engine's page owns the rest of the screen; nothing here styles it. */
+
+.raft-ui {
+  /* No size of its own: the canvas under it gets every click that is not on a key or a sheet. */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 900;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --raft-ink: #12283a;
+  --raft-paper: #ffffff;
+  --raft-sea: #1f8fc4;
+  --raft-sea-dark: #14668e;
+  --raft-sun: #ffd23f;
+  --raft-warn: #d6223b;
+
+  /* The kit's sheets, in the game's colours (the kit's README, "The colour tokens of the panels"). */
+  --n133-font: inherit;
+  --n133-ink: var(--raft-ink);
+  --n133-paper: var(--raft-paper);
+  --n133-gem: var(--raft-sea);
+  --n133-gem-dark: var(--raft-sea-dark);
+  --n133-sun: var(--raft-sun);
+  --n133-warn: var(--raft-warn);
+  --n133-radius: 16px;
+}
+
+/* The kit's rule for a game: without it, the closed sign-in sheet covers the whole game. */
+.n133-signin.n133s-sheet[hidden] {
+  display: none;
+}
+
+.raft-bar {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* The engine's page marks its state on <body data-cover>: the keys show only once its loading cover has lifted. */
+body:not([data-cover="lifted"]) .raft-bar,
+body:not([data-cover="lifted"]) .raft-menu {
+  display: none;
+}
+
+.raft-key {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--raft-paper);
+  color: var(--raft-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(8, 30, 50, 0.28);
+  touch-action: manipulation;
+}
+
+.raft-key:focus-visible {
+  outline: 3px solid var(--raft-sun);
+  outline-offset: 2px;
+}
+
+.raft-key-wide {
+  width: 100%;
+  background: var(--raft-sea);
+  color: #ffffff;
+}
+
+.raft-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--raft-warn);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.raft-pill[hidden],
+.raft-menu[hidden] {
+  display: none;
+}
+
+.raft-menu {
+  position: fixed;
+  top: calc(68px + env(safe-area-inset-top));
+  right: calc(10px + env(safe-area-inset-right));
+  width: min(320px, calc(100vw - 20px));
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--raft-paper);
+  color: var(--raft-ink);
+  font-size: 16px;
+  box-shadow: 0 10px 30px rgba(8, 30, 50, 0.35);
+}
+
+.raft-menu p {
+  margin: 0 0 8px;
+}
+
+.raft-menu-address {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.raft-qr {
+  display: flex;
+  justify-content: center;
+}

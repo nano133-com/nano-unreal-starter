@@ -1,0 +1,143 @@
+# AGENTS.md
+
+Notes for an AI coding assistant (Claude Code, Codex, Cursor, Gemini and others) that helps a creator change this
+game. The creator may not be a programmer: explain each change in plain words, and ask before anything that touches
+money, sign-in or secrets.
+
+## What this is
+
+An Unreal Engine 5.9.0 game in C++, built for the web (WebAssembly and WebGPU; Epic calls the target Experimental), and
+a Cloudflare Worker (TypeScript) with a D1 database and an R2 bucket. The game sells **looks** (cosmetics) for Nano
+(XNO) with the nano133 kit, the npm package `@nano133/nanoterra`. The money goes straight from the player's wallet to
+the creator's address. The Worker holds **no key**: it only reads the Nano ledger to see that a payment came.
+
+The kit is JavaScript. It runs in the web page, over the engine's canvas. **No part of the kit is in the C++, and none
+may be copied there.**
+
+| Path | What |
+|---|---|
+| `Plugins/NanoPage/` | The plugin: the game's half of the bridge (`NanoPage.h`), the component that draws the player's Nanoterra character (`NanoBodyComponent.h`, `NanoSkin.h`), the toon look (`NanoToon.h`), and two materials in `Content/Materials`. A game uses it; a game seldom changes it. |
+| `Source/NanoStarter/` | The example game. `RaftGameMode.cpp` installs the bridge, reads the page's line and tells the page; `RaftLook.cpp` is the words of the line; `RaftCharacter.cpp` holds the body component and the hats; `RaftTuning.h` is every number. Safe to change. |
+| `Config/` | The project's settings. `DefaultGame.ini` names what the cook must take (`+DirectoriesToAlwaysCook`): the plugin's materials are loaded by name, so only this line gets them into a build. |
+| `pc/` | `build.ps1` (the builds), `setup.ps1` (the programs), `ssh.ps1` (optional: SSH for a helper on another computer). |
+| `web/` | The Worker and the page's shop. Its own README says how it fits together. |
+| `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). |
+| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `bridge.ts` (the page's half of the bridge), `body.ts` (builds the kit's character and sends it to the game), `admin.ts` (the admin's panel). |
+| `web/src/worker/` | The server. See "Never change". The shop, both sign-ins and the admin **are the package's**: these files only set them up on this game's tables and settings. |
+| `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the bridge's line format (`line.ts`), the body's bytes (`body-bytes.ts`), the security headers (`security.ts`). |
+| `web/migrations/` | The database tables. Add a new numbered file; never edit an applied one. |
+| `Packaged/` | The engine's web package (a build result). Never commit it: its page files are Epic's. |
+
+## How to work
+
+There are two builds, and they are very different in cost. **Know which one a change needs before you start.**
+
+| A change to | Needs | Time |
+|---|---|---|
+| `web/` only (a price, a colour, a sheet, the Worker) | `npm run check` in `web/`, then `npm run deploy` | Seconds |
+| C++ (`Source/`, `Plugins/`) | `pc\build.ps1 -Step game` first, then `-Step web`, then `npm run game` in `web/` | 2 minutes, then 20 to 30 minutes |
+| A material (`Plugins/NanoPage/Scripts/make_materials.py`) | `pc\build.ps1 -Step materials`, then the C++ row | 2 to 6 minutes more |
+
+```powershell
+# On the Windows computer, in the project's folder:
+powershell -ExecutionPolicy Bypass -File pc\build.ps1 -Step verify     # does the engine see Emscripten 6.0.10?
+powershell -ExecutionPolicy Bypass -File pc\build.ps1 -Step game       # compile for Windows (MSVC). A fast check of the C++.
+powershell -ExecutionPolicy Bypass -File pc\build.ps1 -Step web        # build, cook and package for the web: into Packaged\Wasm
+```
+
+```sh
+# In web/:
+npm install
+npm run game       # Packaged/Wasm into the local bucket
+npm run dev        # http://localhost:8787
+npm run check      # typecheck + tests + build: run it before every commit
+```
+
+- **Compile for Windows before every web build.** The same C++ compiles in 2 minutes with MSVC, and most mistakes show
+  there. A web build that fails after 20 minutes is the dearest way to find a missing include.
+- **Read a build's output, not only its exit code.** The engine's SDK check exits 0 when it checked nothing.
+- **Put a choice that can be wrong on the side that builds in seconds.** A scale, a colour, a direction or a text
+  belongs in `web/` when it can be there.
+- The editor target (`-Step editor`, `-Step materials`) does not build while the Unreal Editor is open.
+- Emscripten must be 6.0.10 exactly. Never run `emsdk install latest`.
+- A file copied from a Mac with `tar` brings `._name` files, and the engine's build tool fails on them
+  (`COPYFILE_DISABLE=1 tar --exclude '._*'`).
+- Local secrets go in `web/.dev.vars`. Git ignores it.
+- Test on a phone first (portrait and landscape), then a tablet, then a computer.
+
+## The bridge: how to add a fact
+
+One line each way, never a command. Do not write `EM_ASM` or any JavaScript in the game's C++: the plugin has the only
+block, and one comma outside a parenthesis in such a block breaks the build.
+
+**The page tells the game** (how things look, or that a sheet is open):
+
+1. Add the word to the line in `web/src/shared/looks.ts` (`stateLine`), as `key=value` with no space in the value.
+2. Read it in `Source/NanoStarter/RaftLook.cpp` with `NanoPage::Word`, `NanoPage::Color` or `NanoPage::Flag`.
+3. Add it to `FRaftLook::Told()`, so the game says back what it shows, and to the test in `web/test/page.test.ts`.
+
+**The game tells the page** (a fact that already happened):
+
+1. In C++: `NanoPage::Tell(FString::Printf(TEXT("score points=%d"), Points));` A name, then words of `key=value`.
+   Printable ASCII, at most 200 characters.
+2. In `web/src/client/bridge.ts`: `onGame("score", (w) => ({ points: Number(w.points) }), heard)`.
+
+The rules, which are about money and fairness:
+
+- **Nothing that the page says may change a rule, a score, a speed or a collider.** A player can type any line into the
+  browser's console. A look is display only.
+- **Never give a sale, a prize or a score on a line of the game alone.** A player can make any `nano-game` event in the
+  console. What a player owns comes from the server (`/api/me`), and only a paid order gives a look.
+- **Neither side waits for the other.** The game thread is a Worker in the browser. A call that waits across the two
+  threads stops the game. Keep the buffers and flags of `NanoPage.cpp` as they are.
+- The engine's own `window.ueExec` runs any console command, and Epic leaves it out of a Shipping build. Do not use it
+  and do not add a channel like it.
+
+## The player's character
+
+`UNanoBodyComponent` on the player's actor draws the kit's character: the body that a player has on Nanoterra, or the
+kit's first body. The page builds it with the kit's own code (`web/src/client/body.ts`) and sends the shapes once and a
+pose each frame; the component draws them and tells the page how the actor moves.
+
+- Place the component at the actor's feet. Set `Height` in centimetres.
+- `OnBody` fires when a body arrives or goes: hide or show the game's own character there.
+- `Head()` is the head's frame: attach a hat to it.
+- **The body is display only.** Never give a body a different collider, mass, jump or reach.
+- The toon material asks the engine for no light: the web target lights with one directional light only, and the sides
+  away from it would be black. Give the component the turn of the game's sun (`SunTurn`).
+
+## Rules for looks
+
+- Keep one free look (`priceUsd: 0`).
+- A look only changes how the character looks.
+- A price is US dollars in `looks.json`. The server sets the Nano amount at the moment of the order, and the page shows
+  what the server said. Amounts are text and BigInt, never a floating-point number.
+- A new hat shape is C++ (`RaftCharacter.cpp`, and its word in `HATS` in `web/src/shared/looks.ts`): it needs a new
+  engine build. A new colour or price does not.
+- The admin's Shelf never writes: "Copy for my AI" gives a text, and the change to `looks.json` is yours to make.
+
+## Never change (ask the creator first, and say why it is a risk)
+
+1. **No key on the server.** Never ask the creator for a seed, secret words or a private key, and never write code
+   that takes one. The game needs only a public `nano_` address (`RECEIVE_ADDRESS`).
+2. **Secrets** (`NANOTERRA_SECRET`, `TURNSTILE_SECRET`, `NODE_API_KEY`) go in Cloudflare with
+   `npx wrangler secret put`, or in `web/.dev.vars` on this computer. Never in `wrangler.jsonc`, a source file, a
+   commit or a chat. `.dev.vars`, `.env` and `.wrangler` stay in `.gitignore`.
+3. **The shop, the two sign-ins and the admin are the package's.** Use them from `@nano133/nanoterra`. Do not copy
+   their code into the game, do not loosen their limits, and do not use the older package `@nano133/checkout`.
+4. **The admin's guard.** Only the wallet of `RECEIVE_ADDRESS`, signed in from `/admin`, reads or changes anything
+   under `/api/admin`. A player's login is never an admin login, the owner's own included.
+5. **The two security policies.** The engine's page needs `blob:`, WebAssembly and Workers; the admin's page gets none
+   of them. Do not merge the two, and do not add `'unsafe-inline'` or `'unsafe-eval'` to either.
+6. **The isolation headers** (`Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`): without them the engine
+   does not start.
+7. **Test mode.** Do not change `TEST_MODE` or `RECEIVE_ADDRESS` unless the creator asks for exactly that.
+8. **The tests.** Never weaken a test to make it pass. The kit's conformance suites are the kit's rules; when one
+   fails, the game is wrong.
+9. **Applied migrations.** Add a new file; never edit one that a live database has.
+
+## Online
+
+`web/README.md`, "Put it online". In short: the engine's package goes into the bucket under a build name
+(`npm run game -- --remote --build <name>`), `GAME_BUILD` names the build that players get, and `npm run deploy` puts
+the Worker and new tables online. Ask the creator before the first deploy and before `TEST_MODE` goes off.

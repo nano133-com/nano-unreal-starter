@@ -1,0 +1,26 @@
+/*
+ * The look of the Sign in from Nanoterra screens ("Sign in as <name>?", "Switch to <name>?"). The screens and their layout
+ * are the kit's (@nano133/nanoterra/connect): the build copies its stylesheet to /nanoterra-kit.css, and the screens link
+ * it first and this file after it. This file only sets the kit's colour tokens to the game's (src/client/style.css).
+ */
+:root {
+  --n133-ink: #14283a;
+  --n133-ink-soft: #46586a;
+  --n133-paper: #ffffff;
+  --n133-ground: #eef5fa;
+  --n133-line: #c9dbe8;
+  --n133-gem: #1f8fd0;
+  --n133-gem-dark: #0f5f92;
+  --n133-on-gem: #06202f;
+  --n133-radius: 18px;
+  --n133-key-radius: 999px;
+  --n133-dark-ink: #14283a;
+  --n133-dark-ink-soft: #46586a;
+  --n133-dark-paper: #ffffff;
+  --n133-dark-ground: #eef5fa;
+  --n133-dark-line: #c9dbe8;
+  --n133-dark-gem: #1f8fd0;
+  --n133-dark-gem-dark: #0f5f92;
+  --n133-dark-on-gem: #06202f;
+  --nt-picture: linear-gradient(180deg, #6fc3ea 0%, #2f8fc4 60%, #1b5f8c 100%);
+}

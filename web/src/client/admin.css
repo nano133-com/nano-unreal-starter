@@ -1,0 +1,67 @@
+/* The admin PAGE (/admin: src/worker/admin-page.ts). The panel's own styles are the kit's: @nano133/nanoterra/admin/style.css, every rule under
+   .n133-admin. This file is the page around it: the ground, the width, the heading and the way back to the game. Phones first: the link is 48 px high. */
+
+html:has(.admin-page) {
+  background: #eef5fa;
+  color: #12283a;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+body.admin-page {
+  margin: 0;
+}
+
+.admin {
+  /* The panel lays out by its own width: 1,120 px gives the Shelf four cards a row on a desktop. */
+  box-sizing: border-box;
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left));
+}
+
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.admin-head h1 {
+  margin: 0;
+  font-size: clamp(22px, 5vw, 30px);
+}
+
+.admin-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid #c9dbe8;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #14668e;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-back:focus-visible {
+  outline: 3px solid #1f8fc4;
+  outline-offset: 2px;
+}
+
+/* The panel's theme key (Device, Light or Dark) sets data-n133-theme on <html> while the panel is mounted: the page around it follows. */
+html[data-n133-theme="dark"]:has(.admin-page) {
+  background: #0f151e;
+  color: #e7edf5;
+  color-scheme: dark;
+}
+
+html[data-n133-theme="dark"] .admin-back {
+  border-color: #303c4e;
+  background: #171f2b;
+  color: #62bcec;
+}

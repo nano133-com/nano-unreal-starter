@@ -1,0 +1,29 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "",
+	"Description": "The nano133 Unreal starter: a small web game that sells looks for Nano with the nano133 kit.",
+	"Modules": [
+		{
+			"Name": "NanoStarter",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [
+				"Engine",
+				"EnhancedInput",
+				"DeveloperSettings",
+				"NanoPage"
+			]
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "ProceduralMeshComponent",
+			"Enabled": true
+		},
+		{
+			"Name": "NanoPage",
+			"Enabled": true
+		}
+	]
+}

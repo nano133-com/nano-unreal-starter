@@ -1,0 +1,58 @@
+// The Cloudflare setup of the game's web side.
+// Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nano-unreal-starter",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // The shop's and the admin's own files (the scripts and the stylesheets that `npm run build` writes). Cloudflare serves
+  // them without running the Worker. Their headers come from dist/client/_headers (made by the build). With
+  // `html_handling: "none"` only an exact file name is answered here, so the admin's page (/admin) is the Worker's answer.
+  "assets": {
+    "directory": "./dist/client",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+
+  // The Unreal Engine web build. Its .wasm is 146 MB (27 MB as Brotli): over the 25 MiB limit of a Worker's static
+  // assets, so the build lives in R2 and the Worker serves it. `npm run game` puts a build in the bucket.
+  "r2_buckets": [{ "binding": "GAME", "bucket_name": "nano-unreal-starter-game" }],
+
+  // Orders, owned looks, sign-ins and sessions.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nano-unreal-starter",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  // Every 10 minutes: look for a payment that arrived after the player closed the pay screen, and clean old rows.
+  // (The Workers Free plan gives an account 5 of these. With none left, write "crons": [] and use the admin's
+  // "Check payments now" key.)
+  "triggers": { "crons": ["*/10 * * * *"] },
+
+  "vars": {
+    // The build that the Worker serves: a folder name in the bucket. A new build goes in a new folder, and this word
+    // switches every visitor to it at once (and back).
+    "GAME_BUILD": "dev",
+    // The creator's own Nano address: where a sale is paid, and the address that the listing file (/nano-game.json)
+    // names. It is public. This example address belongs to nobody: while it stays, the game is in test mode and every
+    // pay screen says "TEST MODE: DO NOT PAY".
+    "RECEIVE_ADDRESS": "nano_1111111111111111111111111111111111111111111111111111hifc8npp",
+    // "on" keeps test mode even with a real address. "off" sells for real.
+    "TEST_MODE": "on",
+    // Optional: the public site key of a Cloudflare Turnstile widget (its secret is TURNSTILE_SECRET). `none` means not set.
+    "TURNSTILE_SITE_KEY": "none",
+    // Optional: the client id that Nanoterra gives the game on its launch page (nanoterra.party/launch). With the secret
+    // NANOTERRA_SECRET it lets a player who is signed in at Nanoterra arrive here signed in, with their character.
+    // `none` means not set.
+    "NANOTERRA_CLIENT_ID": "none"
+  },
+  // Secrets are never written here. Add them with `npx wrangler secret put <NAME>`: NODE_API_KEY, TURNSTILE_SECRET and NANOTERRA_SECRET.
+
+  "observability": { "enabled": true }
+}

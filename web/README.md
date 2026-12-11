@@ -1,0 +1,132 @@
+# The web side of the nano133 Unreal starter
+
+A Cloudflare Worker that serves an Unreal Engine 5.9 web build and sells looks for Nano (XNO) with the nano133 kit
+(`@nano133/nanoterra`). The money goes straight from the player's wallet to the creator's address. The server holds no
+key.
+
+It starts in **test mode**: every pay screen says "TEST MODE: DO NOT PAY", and no real address is shown.
+
+## How it fits together
+
+```
+the browser
+  GET /                 -> the Worker: the engine's index.html from the bucket, with the shop's two lines added
+  GET /<game file>      -> the Worker, from the bucket: byte ranges, the .br copies, the isolation headers
+  GET /shop/*           -> Cloudflare's static files (this folder's build), no Worker
+  /api/*                -> the Worker: the kit's shop and player sign-in, on D1
+  GET /admin            -> the Worker: the admin's page, a small page of its own with its own policy
+  GET /admin/*          -> Cloudflare's static files (the admin's script and stylesheet), no Worker
+  /api/admin/*          -> the Worker: the kit's admin, behind the kit's guard
+  /api/admin-signin/*   -> the Worker: the kit's admin sign-in (the owner's wallet)
+  /nanoterra/*          -> the Worker: the kit's Sign in from Nanoterra (a player arrives with their own character)
+  GET /nano-game.json   -> the Worker: the listing file that Nanoterra's "Launch my game" reads
+
+the page
+  the engine's canvas   (Unreal Engine, WebAssembly, on a Worker thread)
+  the kit's sheets      (the Looks sheet, the pay sheet, the sign-in sheet: over the canvas)
+  the bridge            one line each way (src/client/bridge.ts; the game's half is Plugins/NanoPage)
+```
+
+**Why the page is not in this folder's build.** The game's page is Epic's own `index.html`, a file of the packaged
+build. The Worker reads it from the bucket and adds two lines to it (`HTMLRewriter`): the shop's stylesheet and the
+shop's script. So a new engine build needs no change here, and this folder's build never needs the engine.
+
+**Why a bucket.** The `.wasm` file is about 146 MB (27 MB as Brotli). A Worker's static files may be 25 MiB each. The
+build goes in R2, in a folder for each build, and `GAME_BUILD` in `wrangler.jsonc` names the folder that players get.
+
+**Why the headers.** The engine uses threads, and a browser gives a page threads only when the page is cross-origin
+isolated: `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. The Worker sends
+both on every answer. The kit's security policy has four additions for the engine (`src/shared/security.ts` says why
+for each): `blob:` and `'wasm-unsafe-eval'` for scripts, `worker-src 'self' blob:`, and the hash of the engine's one
+inline style.
+
+## Run it on this computer
+
+```sh
+npm install
+npm run game        # puts ../Packaged/Wasm (the engine's packaged build) into the local bucket: about a minute
+npm run dev         # builds the shop and the admin, makes the local database, starts the Worker (http://localhost:8787)
+npm run check       # the type checks, the tests and the build: run it before every commit
+```
+
+`../Packaged/Wasm` is the folder that `pc\build.ps1 -Step web` makes. It is not in git: it is a build result, and its
+page files are Epic's. `npm run build` is two builds: the shop's (`vite.config.ts`), then the admin's
+(`vite.admin.config.ts`) into the same folder. Neither one is the engine's build.
+
+The tests need no engine build, no network and no wallet.
+
+## Put it online
+
+Once:
+
+```sh
+npx wrangler login
+npx wrangler r2 bucket create <your-game>-game
+npx wrangler d1 create <your-game>
+```
+
+Then put your own names in three places: `name`, the bucket's name and the database's name and id in `wrangler.jsonc`;
+`BUCKET` in `scripts/put-game.mjs`; the game's words in `src/shared/game.ts`.
+
+For each new engine build:
+
+```sh
+npm run game -- --remote --build b1     # the packaged build into the bucket on Cloudflare, as the folder "b1"
+# set GAME_BUILD to "b1" in wrangler.jsonc
+npm run deploy                          # the web side's build, new database tables, the Worker
+```
+
+A change to the web side alone needs only `npm run deploy`: no engine build and no upload.
+
+The game works on the free `workers.dev` address. The Workers Free plan gives an account 5 timed jobs (cron triggers).
+With none left, the deploy says so after it deployed the Worker: write `"crons": []` in `wrangler.jsonc`, and use the
+admin's "Check payments now" key.
+
+## Sell for real
+
+1. Put your own Nano address in `RECEIVE_ADDRESS` (`wrangler.jsonc`). It is public. Never put a seed, secret words or
+   a private key in any file or any chat: the game needs none.
+2. Play it in test mode on the live address.
+3. Set `TEST_MODE` to `"off"` and deploy.
+
+## The looks
+
+`looks.json` holds them: an `id`, a `name`, a price in US dollars (`priceUsd`) and a `change` (a `body` colour, an
+optional `hat` and `hatColor`). One look must be free. The page sends the worn look to the game as one line
+(`stateLine` in `src/shared/looks.ts`), and the game paints the body and builds the hat
+(`Source/NanoStarter/RaftLook.cpp`, `RaftCharacter.cpp`). A new hat is a new word in `HATS` and a new shape in the
+game's C++, so it needs a new engine build. A new colour or price needs only `npm run deploy`.
+
+A look changes how the character looks, and nothing else.
+
+## The admin (`/admin`)
+
+A private page for the owner: the sales, the looks (the Shelf), the orders, the players and the settings. It is the
+kit's admin, used as it is. Only the wallet of `RECEIVE_ADDRESS` opens it (Berry Wallet or Nautilus), for one day. It
+works on the live address only: a wallet app on a phone cannot reach `localhost`.
+
+- The Worker answers `/admin` itself, with a policy that allows this site's own files and nothing that the engine's
+  page needs. The engine's page and its policy are not changed by it.
+- The Shelf shows the kit's flat picture of each look. The engine draws the game's character, so this page cannot.
+- The Shelf never changes the game. "Copy for my AI" gives a text for an AI helper, which changes `looks.json`.
+- The Game card's five switches are saved, and no route of this starter reads them. They start from `gameDefaults` in
+  `src/worker/admin.ts`: say there what your game does.
+
+## The tests
+
+| File | What it holds |
+|---|---|
+| `test/kit.test.ts` | The kit's own money rules and the store rules of the player's sign-in and of the admin's, run on this game's D1 tables. |
+| `test/api.test.ts` | The API: a visitor, another site, a signed-in player; test mode has no address; a paid order gives the look once. |
+| `test/page.test.ts` | The isolation headers, the security policy, each kind of game file read, the lines of the bridge, and the admin's page. |
+| `test/admin.test.ts` | The kit's admin rules on this Worker: its conformance suite, its sign-in chain contract and its store contract. |
+| `test/body.test.ts` | The body's bytes as the game reads them, and the pose: each vertex is where three.js itself puts it, for five bodies. |
+| `test/nanoterra.test.ts` | The kit's rules of Sign in from Nanoterra on this Worker, and that `/api/me` gives the player's character. |
+| `test/listing.test.ts` | The listing file (`/nano-game.json`) by Nanoterra's rules, its two pictures, and that a real address keeps test mode. |
+
+Never weaken a test to make it pass. The kit's suites are the kit's rules about money and sign-in.
+
+## Not here
+
+The Nanoterra friends window and emotes, passkeys, plays that cost money, and the try-on stage of the kit's shop (it
+draws with three.js; this game's character is drawn by the engine).
