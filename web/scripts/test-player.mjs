@@ -60,7 +60,7 @@ await sql(
 
 console.log(`A test player is in the local database for one day. It owns: ${wanted.length ? wanted.join(", ") : "no look with a price"}.`);
 console.log("");
-console.log("1. Start the game (npm run dev) and open its address in a browser.");
+console.log("1. Start the game (npm run up) and open its address in a browser.");
 console.log("2. Open the browser's console, paste this one line, and press Enter:");
 console.log("");
 console.log(`   document.cookie = "session=${token}; path=/; max-age=86400"; location.reload();`);

@@ -108,11 +108,13 @@ a rule: every player can type it.
 - The game holds the pointer while a player looks around. To turn the camera, click the canvas once, then send
   `mousemove` events with `movementX` to it.
 - A headless browser can refuse the pointer lock (the engine's page then marks the canvas `ue-lock-refused`), and the
-  game takes no mouse look. The keys work all the same. A test script can answer `requestPointerLock` itself: say so
-  in the report.
-- On a computer where nobody is signed in at the screen, a screenshot can leave the WebGPU canvas white. Then copy a
-  finished frame of the canvas in the page (wrap `getCurrentTexture` and `queue.submit` before the game starts), or
-  ask a person to look.
+  game takes no mouse look. The keys work all the same. A test script can answer `requestPointerLock` itself, but
+  only before the page's own scripts run (Chrome: `Page.addScriptToEvaluateOnNewDocument`): the engine keeps the
+  browser's original when it starts. The script must also answer `document.pointerLockElement` and send
+  `pointerlockchange`. Say in the report that you did so.
+- On a computer where nobody is signed in at the screen, a screenshot can leave the WebGPU canvas white. Then take the
+  finished frame in the page: `canvas.toDataURL()` inside one `requestAnimationFrame` (or wrap `getCurrentTexture` and
+  `queue.submit` before the game starts), or ask a person to look.
 - `#record=2359296,1642` at the end of the address shows a Nanoterra player's own character (test mode only), and
   `window.nanoPage.body(new Uint8Array(0))` takes the body away.
 

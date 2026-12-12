@@ -86,6 +86,9 @@ npm run player -- --all   # a signed-in test player in the LOCAL database who ow
   and links for the web (`em++`, `wasm-opt`). The build did not stop: the process list shows `em++`. Wait for
   `BUILD SUCCESSFUL` or `BUILD FAILED` in the log file.
 - Emscripten must be 6.0.10 exactly. Never run `emsdk install latest`.
+- On Windows, git can give every file of a clone Windows line ends (`core.autocrlf`), while the game's own files
+  have others. The tests and the builds pass with both. A script that edits a file must know both: a search for two
+  lines joined by one line feed finds nothing in such a file.
 - A file copied from a Mac with `tar` brings `._name` files, and the engine's build tool fails on them
   (`COPYFILE_DISABLE=1 tar --exclude '._*'`).
 - Local secrets go in `web/.dev.vars`. Git ignores it.
@@ -110,7 +113,8 @@ A creator's own game takes three folders of this repository: `Plugins/NanoPage`,
 - **What the tests ask of the game's C++:** that it reads the four words of the page's line (`body`, `hat`, `hatcolor`,
   `sheet`) and knows the four hat words; that it tells the page what it shows, as
   `"worn body=%s hat=%s hatcolor=%s sheet=%d"`; and that `web/src/client/bridge.ts` has a reader (`onGame`) for each
-  line that the C++ tells, and for no other.
+  line that the C++ tells, and for no other. The test takes every `TEXT("name key=value ...")` in the game's C++ for
+  a line that the game tells: do not write a log line of that shape.
 - **The `round` line is the raft game's own** (`result`, `seconds`, `crates`). Write the game's own line and its own
   reader in `bridge.ts`, or take both out.
   Keep `result=1` as "won": the page's `main.ts` reads it (the character waves).
@@ -127,6 +131,10 @@ A creator's own game takes three folders of this repository: `Plugins/NanoPage`,
   movable, and in a Shipping build it says nothing. Give the toon material the same turn. Check it in a picture: a sun
   at pitch -50 gives shadows nearly as long as the things are tall. A light that the editor placed in a map does not
   have this fault.
+- **A scene with no sky light.** With the sun alone, every lit thing is black on the side away from the sun, also
+  when the sun's turn is right. `RaftGameMode.cpp` spawns a sky light (`ASkyLight`, movable) beside the sun: a soft
+  light from all sides. A game whose scene has none has this fault. Tell the creator before the web build, and
+  offer it: after the build it costs a second build.
 - **The pictures of the listing** (`web/public/art/wide.jpg`, `tall.jpg`) are the starter's own game. Make the game's
   own before the game goes to Nanoterra.
 
@@ -187,7 +195,8 @@ pose each frame; the component draws them and tells the page how the actor moves
 
 ## Rules for looks
 
-- Keep one free look (`priceUsd: 0`).
+- Keep one free look (`priceUsd: 0`). Its colour is what the character has from the first second, because the page
+  sends it as soon as it loads: in a game with its own character, make it the character's own colour.
 - A look only changes how the character looks.
 - A price is US dollars in `looks.json`. The server sets the Nano amount at the moment of the order, and the page shows
   what the server said. Amounts are text and BigInt, never a floating-point number.
