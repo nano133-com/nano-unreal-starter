@@ -18,7 +18,7 @@ export const FREE_LOOK: Outfit = OUTFITS.find((l) => l.priceUsd === 0)!;
 export const outfitById = (id: unknown): Outfit | undefined => OUTFITS.find((l) => l.id === id);
 
 /**
- * The line of state that the page sends to the game (RaftLook.h in the game's C++): the look, and whether a sheet of the
+ * The line of state that the page sends to the game (the starter's reader: RaftLook.h in the game's C++): the look, and whether a sheet of the
  * page is open. Colours are six hex digits with no "#". The game leaves out any word that it does not know.
  */
 export function stateLine(look: Outfit, sheetOpen: boolean): string {

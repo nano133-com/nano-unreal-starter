@@ -4,6 +4,8 @@
 
 import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import looks from "../looks.json";
+import { GAME } from "../src/shared/game";
 import type { Env } from "../src/worker/env";
 import worker, { listing } from "../src/worker/index";
 import { shopOf } from "../src/worker/player";
@@ -58,7 +60,7 @@ describe("the listing file", () => {
     const file = listing(env, new Request("https://game.test/nano-game.json?x=1"));
     expect(file).toMatchObject({
       nanoGame: 1,
-      name: "Raft Starter",
+      name: GAME.name,
       play: "https://game.test/",
       art: { wide: "https://game.test/art/wide.jpg", tall: "https://game.test/art/tall.jpg" },
       creator: { nano: CREATOR },
@@ -110,7 +112,7 @@ describe("a real address with test mode on", () => {
     await shopOf(env, NOW).store.saveRate({ usd: 1, sources: ["test"], at: NOW });
     const browser = new Browser();
     browser.jar.set("session", await createSession(env.DB, CREATOR, NOW));
-    const order = await browser.call(env, "/api/orders", { body: { lookId: "mint-cap" }, now: NOW });
+    const order = await browser.call(env, "/api/orders", { body: { lookId: looks.find((l) => l.priceUsd > 0)!.id }, now: NOW });
     expect(order.status).toBe(201);
     expect(order.body.test).toBe(true);
     expect(order.body).not.toHaveProperty("address");

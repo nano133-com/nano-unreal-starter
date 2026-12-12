@@ -14,7 +14,7 @@ enum class ERaftHat : uint8
 
 /**
  * What this game reads from the page's line of state (NanoPage.h): the look that the player wears, and whether a sheet
- * of the page is open. The words are this game's own. The page writes them in web/src/client/bridge.ts.
+ * of the page is open. The words are this game's own. The page writes them in web/src/shared/looks.ts (stateLine).
  *
  *   body=ff8a3d      the body's colour, six hex digits
  *   hat=cap          cap, beanie, crown or tophat; any other word is no hat

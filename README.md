@@ -37,7 +37,7 @@ Cloudflare
 ## The bridge: one line each way
 
 ```cpp
-// The game, once (a game mode's BeginPlay):
+// The game, once, when it starts (the starter: its game mode's InitGame):
 NanoPage::Install();
 
 // The game, each frame: the page's newest line.
@@ -82,10 +82,11 @@ plays the same.
 
 ## What you need
 
-- A Windows 10 or 11 computer with about 80 GB free on a solid-state drive. A mid-range gaming PC of 2020 is enough.
+- A Windows 10 or 11 computer with a solid-state drive. A mid-range gaming PC of 2020 is enough. The engine, Visual
+  Studio and Emscripten take about 80 GB together. After them, each game takes about 8 GB more for its build files.
 - Unreal Engine 5.9.0 from the Epic Games Launcher, **with the web target platform added in the engine's Options**.
 - Visual Studio 2022 with the C++ game workloads, and Emscripten 6.0.10 exactly. `pc\setup.ps1` installs both.
-- Node.js 22 or later, for `web/`. Emscripten brings one and puts it on the path.
+- Node.js 22.12 or later, for `web/` (tested with Node.js 24). Emscripten brings one and puts it on the path.
 - A free Cloudflare account, when the game goes online.
 - A browser with WebGPU (Chrome, Edge, Safari 26).
 
@@ -99,13 +100,25 @@ powershell -ExecutionPolicy Bypass -File pc\build.ps1 -Step game     # compile f
 powershell -ExecutionPolicy Bypass -File pc\build.ps1 -Step web      # build, cook and package for the web: 20 to 30 minutes
 ```
 
-The web package is the folder `Packaged\Wasm`. Then, in `web\`:
+The web package is the folder `Packaged\Wasm`. Three things about the web step are good to know before the first one:
+
+- It compiles the editor target too, so close the Unreal Editor first.
+- The first one writes in the project: the engine adds an Android section to `Config\DefaultEngine.ini`, and it makes
+  `Content\Collections`, `Content\Developers` and `Build\Wasm`. They are the engine's. Leave them.
+- It leaves about 7 GB of build files in `Intermediate`, `Binaries` and `Saved`. Git ignores them.
+
+Then, in `web\`:
 
 ```sh
 npm install
 npm run game     # puts Packaged/Wasm into the bucket on this computer
-npm run dev      # http://localhost:8787
+npm run dev      # http://localhost:8787 (the server prints it as http://127.0.0.1:8787)
+npm run player -- --all   # optional: a signed-in test player on this computer, to see a look on the character
 ```
+
+`npm install` prints two notes that need no action: that two packages have install scripts (esbuild and workerd, the
+tools of the local server), and a count of known faults in build tools. Do not run `npm audit fix`: it changes the
+versions that the tests ran with.
 
 `web/README.md` says how the web side works, and how the game goes online.
 

@@ -46,14 +46,49 @@ inline style.
 npm install
 npm run game        # puts ../Packaged/Wasm (the engine's packaged build) into the local bucket: about a minute
 npm run dev         # builds the shop and the admin, makes the local database, starts the Worker (http://localhost:8787)
-npm run check       # the type checks, the tests and the build: run it before every commit
+npm run check       # the type checks, the tests and the build: run it before every commit (1 to 3 minutes)
 ```
+
+The server prints its address as `http://127.0.0.1:8787`. On Windows it listens on that address only (IPv4), so a
+program that forwards a port to it must name `127.0.0.1`, not `localhost`. In a browser on the same computer both
+addresses open the game.
 
 `../Packaged/Wasm` is the folder that `pc\build.ps1 -Step web` makes. It is not in git: it is a build result, and its
 page files are Epic's. `npm run build` is two builds: the shop's (`vite.config.ts`), then the admin's
 (`vite.admin.config.ts`) into the same folder. Neither one is the engine's build.
 
 The tests need no engine build, no network and no wallet.
+
+### Try a look on this computer
+
+Signing in needs a wallet app on a phone, and a phone cannot reach `localhost`. So on this computer nobody can sign
+in, and a look with a price has no Wear key. Two ways to see a look on the character all the same:
+
+**A test player.** It is a signed-in player in the local database, with the looks that you name.
+
+```sh
+npm run player -- --all        # or: npm run player -- <look id> <look id>
+npm run player -- --remove     # takes the test players out again
+```
+
+It prints one line to paste into the browser's console on the game's page. Then open the shop: each look that the
+test player owns has a Wear key. The script writes only to the database on this computer (`.wrangler`). It cannot
+write to the database on Cloudflare, where only a paid order gives a look.
+
+**One line in the console.** The page tells the game the look as one line, and anyone can type that line:
+
+```js
+window.nanoPage.set("body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0")
+```
+
+The character changes at once. This tests the game's C++ alone, not the shop. It is also why a look may never change
+a rule: every player can type it.
+
+### What a player clicks
+
+The Shop key opens the looks, each with its price. Buy on a look shows that look's offer, with a second Buy key. The
+second Buy makes the order and shows the pay screen: in test mode it says "TEST MODE: DO NOT PAY" and has no address.
+A player who is not signed in gets the sign-in choices first.
 
 ## Put it online
 
@@ -66,7 +101,9 @@ npx wrangler d1 create <your-game>
 ```
 
 Then put your own names in three places: `name`, the bucket's name and the database's name and id in `wrangler.jsonc`;
-`BUCKET` in `scripts/put-game.mjs`; the game's words in `src/shared/game.ts`.
+`BUCKET` in `scripts/put-game.mjs`; the game's words in `src/shared/game.ts` (its name, one line, the creator's name).
+The names can be set before the game goes online. The database's id cannot: `wrangler d1 create` prints it, so leave
+the zeros until then. The `name` in `package.json` shows nowhere: change it or leave it.
 
 For each new engine build:
 
@@ -93,9 +130,13 @@ admin's "Check payments now" key.
 
 `looks.json` holds them: an `id`, a `name`, a price in US dollars (`priceUsd`) and a `change` (a `body` colour, an
 optional `hat` and `hatColor`). One look must be free. The page sends the worn look to the game as one line
-(`stateLine` in `src/shared/looks.ts`), and the game paints the body and builds the hat
-(`Source/NanoStarter/RaftLook.cpp`, `RaftCharacter.cpp`). A new hat is a new word in `HATS` and a new shape in the
-game's C++, so it needs a new engine build. A new colour or price needs only `npm run deploy`.
+(`stateLine` in `src/shared/looks.ts`), and the game paints the body and builds the hat (in the starter:
+`Source/NanoStarter/RaftLook.cpp` and `RaftCharacter.cpp`).
+
+A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. The list is the kit's
+(`@nano133/nanoterra/looks`), and a game cannot add a word to it. The game's C++ decides what shape each word builds,
+so the shape is the game's own; a new shape needs a new engine build. A new colour or price needs only
+`npm run deploy`.
 
 A look changes how the character looks, and nothing else.
 
@@ -125,6 +166,12 @@ works on the live address only: a wallet app on a phone cannot reach `localhost`
 | `test/listing.test.ts` | The listing file (`/nano-game.json`) by Nanoterra's rules, its two pictures, and that a real address keeps test mode. |
 
 Never weaken a test to make it pass. The kit's suites are the kit's rules about money and sign-in.
+
+**The tests name no game.** They take the game's name from `src/shared/game.ts`, the looks from `looks.json`, and the
+game's C++ from every `.cpp` and `.h` file under `../Source`. A game that copied this folder changes no test. What
+`test/page.test.ts` asks of that C++: the four words of the page's line and the four hat words, the line
+`"worn body=%s hat=%s hatcolor=%s sheet=%d"` that the game says back, and a reader in `src/client/bridge.ts` for each
+line that the C++ tells (`NanoPage::Tell`) and for no other. The starter's `round` line is the raft game's own.
 
 ## Not here
 

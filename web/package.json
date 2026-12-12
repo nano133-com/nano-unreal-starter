@@ -8,6 +8,7 @@
   "scripts": {
     "build": "vite build && vite build --config vite.admin.config.ts",
     "game": "node scripts/put-game.mjs",
+    "player": "node scripts/test-player.mjs",
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --local",
     "deploy": "npm run build && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "test": "vitest run",
@@ -33,6 +34,6 @@
     "wrangler": "4.149.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.12"
   }
 }

@@ -9,6 +9,8 @@
 import { SETTING_KEYS } from "@nano133/nanoterra/admin";
 import { adminConformance, adminSigninConformance, adminStoreConformance, type ConformanceHost, type SigninHost, type StoreHarness, type Who } from "@nano133/nanoterra/admin/conformance";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { GAME } from "../src/shared/game";
+import { LOOKS } from "../src/shared/looks";
 import { adminHandler, gameStore } from "../src/worker/admin";
 import { EXAMPLE_ADDRESS, type Env } from "../src/worker/env";
 import worker from "../src/worker/index";
@@ -274,7 +276,7 @@ describe("what only this game's wiring decides", () => {
     expect(r.body.warnings.join(" ")).toMatch(/Turnstile is OFF/);
     // The Game card starts from the game's own four words (it has no friends list and no Nanoterra emotes); the kit's default holds for free play.
     const game = await admin.call(live(), "/api/admin/game");
-    expect(game.body).toMatchObject({ character: "nanoterra", signin: "exchange", friends: "off", emotes: "off", freePlay: "on" });
+    expect(game.body).toMatchObject({ character: GAME.character, signin: "exchange", friends: "off", emotes: "off", freePlay: "on" });
     // That sign-in is on the Sign-ins list, with no address in it.
     expect(JSON.stringify(r.body.logins)).not.toContain("nano_");
     expect(r.body.logins).toHaveLength(1);
@@ -299,12 +301,15 @@ describe("what only this game's wiring decides", () => {
 
   it("names the look of each order from looks.json, and warns about a payment that came late", async () => {
     const now = Date.now();
+    // This game's own looks: the first and the last look with a price (one look twice, when the game sells only one).
+    const paid = LOOKS.filter((l) => l.priceUsd > 0);
+    const [first, last] = [paid[0]!, paid[paid.length - 1]!];
     const order = db.prepare("INSERT INTO orders (id, player, look_id, usd, rate, amount, status, created_at, expires_at, hold_until, hash, payer, paid_at) VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)");
-    await order.bind("a".repeat(24), other.address, "sea-king", "1.00", "1000000000000000000000000000000", "paid", now - 5000, now + 900_000, now + 4_500_000, "A".repeat(64), other.address, now - 1000).run();
-    await order.bind("b".repeat(24), other.address, "sunset", "0.01", "10000000000000000000000000000", "paid_late", now - 2 * DAY, now - 2 * DAY + 900_000, now - 2 * DAY + 4_500_000, "B".repeat(64), other.address, now - DAY).run();
+    await order.bind("a".repeat(24), other.address, first.id, "1.00", "1000000000000000000000000000000", "paid", now - 5000, now + 900_000, now + 4_500_000, "A".repeat(64), other.address, now - 1000).run();
+    await order.bind("b".repeat(24), other.address, last.id, "0.01", "10000000000000000000000000000", "paid_late", now - 2 * DAY, now - 2 * DAY + 900_000, now - 2 * DAY + 4_500_000, "B".repeat(64), other.address, now - DAY).run();
     const r = await (await ownerIn()).call(live(), "/api/admin/summary");
     expect(r.status).toBe(200);
-    expect(r.body.orders.map((o: { lookId: string; look: string }) => [o.lookId, o.look]).sort()).toEqual([["sea-king", "Sea King"], ["sunset", "Sunset"]]);
+    expect(r.body.orders.map((o: { lookId: string; look: string }) => [o.lookId, o.look]).sort()).toEqual([[first.id, first.name], [last.id, last.name]].sort());
     expect(r.body.warnings.join(" ")).toMatch(/1 payment came late\. Send it back by hand from your wallet/);
   });
 

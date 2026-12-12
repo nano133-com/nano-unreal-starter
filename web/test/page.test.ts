@@ -3,10 +3,10 @@
 // admin's page (/admin): the Worker's own answer, with a policy of its own that allows none of what the engine needs.
 
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { readLine } from "../src/shared/line";
-import { FREE_LOOK, OUTFITS, stateLine } from "../src/shared/looks";
+import { OUTFITS, stateLine } from "../src/shared/looks";
 import { GAME } from "../src/shared/game";
 import { adminContentSecurityPolicy, contentSecurityPolicy, ENGINE_STYLE_HASH, headersFile, securityHeaders } from "../src/shared/security";
 import { ADMIN_HTML } from "../src/worker/admin-page";
@@ -135,8 +135,15 @@ describe("a game file's answer", () => {
   });
 });
 
+// The game's own C++, whatever its files are named: every .cpp and .h file under ../Source, as one text. The tests
+// below name no file of the game, so they hold for a game that copied this folder.
+const sourceFiles = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? sourceFiles(`${dir}/${e.name}`) : /\.(cpp|h)$/.test(e.name) ? [`${dir}/${e.name}`] : []));
+const gameCpp = () => sourceFiles("../Source").map((f) => readFileSync(f, "utf8")).join("\n");
+const pluginCpp = () => sourceFiles("../Plugins/NanoPage/Source").map((f) => readFileSync(f, "utf8")).join("\n");
+
 describe("the line of state for the game", () => {
-  // The game's reader (Source/NanoStarter/RaftLook.cpp) takes these words, and the plugin's buffer holds 255 characters.
+  // The game's reader (the starter's: Source/NanoStarter/RaftLook.cpp) takes these words, and the plugin's buffer holds 255 characters.
   const line = /^body=[0-9a-f]{6} hat=(none|cap|beanie|crown|tophat)( hatcolor=[0-9a-f]{6})? sheet=[01]$/;
   it("is one short ASCII line for every look of looks.json", () => {
     for (const look of OUTFITS)
@@ -146,11 +153,12 @@ describe("the line of state for the game", () => {
         expect(text.length).toBeLessThan(255);
       }
   });
-  it("says the free look as a colour and no hat", () => {
-    expect(stateLine(FREE_LOOK, false)).toBe("body=4aa8ff hat=none sheet=0");
+  it("says a look as a colour, a hat word and its colour, in lower case with no '#'", () => {
+    expect(stateLine({ id: "a", name: "A", priceUsd: 0, change: { body: "#4AA8FF" } }, false)).toBe("body=4aa8ff hat=none sheet=0");
+    expect(stateLine({ id: "b", name: "B", priceUsd: 1, change: { body: "#3ddc97", hat: "cap", hatColor: "#1C6E4F" } }, true)).toBe("body=3ddc97 hat=cap hatcolor=1c6e4f sheet=1");
   });
   it("names only the words that the game's C++ reads", () => {
-    const cpp = readFileSync("../Source/NanoStarter/RaftLook.cpp", "utf8");
+    const cpp = gameCpp();
     for (const word of ['TEXT("body")', 'TEXT("hat")', 'TEXT("hatcolor")', 'TEXT("sheet")', '"cap"', '"beanie"', '"crown"', '"tophat"']) expect(cpp, word).toContain(word);
   });
 });
@@ -164,15 +172,31 @@ describe("the lines that the game tells the page", () => {
     expect(readLine("body ok =1 =2 x")).toEqual({ name: "body", words: {} });
   });
   it("have the names and the words that the game's C++ writes (bridge.ts reads exactly these)", () => {
-    const look = readFileSync("../Source/NanoStarter/RaftLook.cpp", "utf8");
-    const mode = readFileSync("../Source/NanoStarter/RaftGameMode.cpp", "utf8");
+    const game = gameCpp();
     const body = readFileSync("../Plugins/NanoPage/Source/NanoPage/Private/NanoBodyComponent.cpp", "utf8");
-    expect(look).toContain('"worn body=%s hat=%s hatcolor=%s sheet=%d"');
-    expect(mode).toContain('"round result=%d seconds=%.2f crates=%d"');
+    // The game says back the look that it shows, in the words of the page's own line.
+    expect(game).toContain('"worn body=%s hat=%s hatcolor=%s sheet=%d"');
     expect(body).toContain('"body ok=1 toon=%d ink=%d bones=%d"');
     expect(body).toContain('"body ok=0 toon=0 ink=0 bones=0"');
-    const bridge = readFileSync("src/client/bridge.ts", "utf8");
-    for (const name of ['onGame("worn"', 'onGame("round"', 'onGame("body"', "w.hatcolor", "w.result", "w.seconds", "w.crates", "w.toon", "w.ink", "w.bones"]) expect(bridge, name).toContain(name);
+    // Every line in the C++: TEXT("name key=... key=..."). The name, then the keys that the C++ writes.
+    const told = new Map<string, Set<string>>();
+    for (const m of `${game}\n${pluginCpp()}`.matchAll(/TEXT\("([a-z]+)((?: [a-z]+=[^" ]+)+)"\)/g)) {
+      const keys = told.get(m[1]!) ?? new Set<string>();
+      for (const word of m[2]!.trim().split(" ")) keys.add(word.split("=")[0]!);
+      told.set(m[1]!, keys);
+    }
+    // Every reader in bridge.ts: onGame("name", (w) => ... w.key ...), each on one line.
+    const read = new Map<string, string[]>();
+    for (const line of readFileSync("src/client/bridge.ts", "utf8").split("\n")) {
+      const name = /^\s*onGame\("([a-z]+)"/.exec(line)?.[1];
+      if (name) read.set(name, [...line.matchAll(/\bw\.([a-z]+)/g)].map((m) => m[1]!));
+    }
+    // The page reads the lines that the C++ tells, and no other; and each word that it reads, the C++ writes.
+    expect([...read.keys()].sort()).toEqual([...told.keys()].sort());
+    expect(read.has("worn") && read.has("body")).toBe(true);
+    for (const [name, keys] of read) for (const key of keys) expect([...told.get(name)!], `${name}: w.${key}`).toContain(key);
+    expect(read.get("worn")).toEqual(["body", "hat", "hatcolor", "sheet"]);
+    expect(read.get("body")).toEqual(["ok", "toon", "ink", "bones"]);
   });
   it("go through the page's names that the plugin puts on the window", () => {
     const cpp = readFileSync("../Plugins/NanoPage/Source/NanoPage/Private/NanoPage.cpp", "utf8");

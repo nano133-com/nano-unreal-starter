@@ -4,6 +4,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import looks from "../looks.json";
+import { GAME } from "../src/shared/game";
 import type { Env } from "../src/worker/env";
 import { shopOf } from "../src/worker/player";
 import { Browser, createSession, makeDb } from "./helpers";
@@ -12,6 +13,11 @@ import { Browser, createSession, makeDb } from "./helpers";
 // PLAYER here, never a payee: this file keeps the example payee, so every pay view is in test mode.
 const PLAYER = "nano_3z35f1d93rfdd3yhzr38ghkd3owdep8c1be8mewh6jfz7aunm6eoh4ixtmfm";
 const NOW = Date.UTC(2026, 11, 11, 12, 0, 0);
+// The tests name no look and no game: they take this game's own from looks.json and game.ts, so they hold for any game.
+const FREE = looks.find((l) => l.priceUsd === 0)!;
+const PAID = looks.find((l) => l.priceUsd > 0)!;
+// A price as whole cents, with no floating-point step after this line.
+const CENTS = BigInt(Math.round(PAID.priceUsd * 100));
 
 let env: Env;
 let close: () => Promise<void>;
@@ -37,7 +43,7 @@ describe("a visitor", () => {
   it("reads the config: test mode, and no person check", async () => {
     const r = await new Browser().call(env, "/api/config");
     expect(r.status).toBe(200);
-    expect(r.body).toEqual({ name: "Raft Starter", testMode: true, turnstileSiteKey: null });
+    expect(r.body).toEqual({ name: GAME.name, testMode: true, turnstileSiteKey: null });
   });
 
   it("is nobody, and owns nothing", async () => {
@@ -46,7 +52,7 @@ describe("a visitor", () => {
   });
 
   it("cannot order: sign in first", async () => {
-    const r = await new Browser().call(env, "/api/orders", { body: { lookId: "sunset" }, now: NOW });
+    const r = await new Browser().call(env, "/api/orders", { body: { lookId: PAID.id }, now: NOW });
     expect(r.status).toBe(401);
   });
 
@@ -64,7 +70,7 @@ describe("a visitor", () => {
 
 describe("another site", () => {
   it("cannot post in a visitor's name", async () => {
-    const r = await new Browser().call(env, "/api/orders", { body: { lookId: "sunset" }, origin: "https://evil.example", now: NOW });
+    const r = await new Browser().call(env, "/api/orders", { body: { lookId: PAID.id }, origin: "https://evil.example", now: NOW });
     expect(r.status).toBe(403);
   });
 });
@@ -83,22 +89,22 @@ describe("a signed-in player", () => {
   });
 
   it("orders a look: the server sets the price, and in test mode the pay view has no address and no link", async () => {
-    const r = await browser.call(env, "/api/orders", { body: { lookId: "mint-cap", usd: "0.00" }, now: NOW });
+    const r = await browser.call(env, "/api/orders", { body: { lookId: PAID.id, usd: "0.00" }, now: NOW });
     expect(r.status).toBe(201);
     order = r.body;
-    expect(order.lookId).toBe("mint-cap");
-    expect(order.usd).toBe("0.25");
+    expect(order.lookId).toBe(PAID.id);
+    expect(order.usd).toBe(`${CENTS / 100n}.${String(CENTS % 100n).padStart(2, "0")}`);
     expect(order.test).toBe(true);
     expect(order.status).toBe("open");
     expect(order).not.toHaveProperty("address");
     expect(order).not.toHaveProperty("uri");
-    // Text and BigInt, never a float: 0.25 XNO at one dollar a XNO, as raw.
+    // Text and BigInt, never a float: at one dollar a XNO, one cent is 10^28 raw.
     expect(typeof order.amount).toBe("string");
-    expect(BigInt(order.amount)).toBe(25n * 10n ** 28n);
+    expect(BigInt(order.amount)).toBe(CENTS * 10n ** 28n);
   });
 
   it("cannot order a free look, or a look that is not in looks.json", async () => {
-    expect((await browser.call(env, "/api/orders", { body: { lookId: "classic" }, now: NOW })).status).toBe(400);
+    expect((await browser.call(env, "/api/orders", { body: { lookId: FREE.id }, now: NOW })).status).toBe(400);
     expect((await browser.call(env, "/api/orders", { body: { lookId: "admin-hat" }, now: NOW })).status).toBe(400);
   });
 
@@ -109,9 +115,9 @@ describe("a signed-in player", () => {
     const done = await shop.store.settle(open!, { hash: "A".repeat(64), payer: PLAYER, seenMs: NOW + 1000 }, NOW + 2000);
     expect(done).toBe("paid");
     const me = await browser.call(env, "/api/me", { now: NOW + 3000 });
-    expect(me.body.owned).toEqual(["mint-cap"]);
+    expect(me.body.owned).toEqual([PAID.id]);
     // The same look again: the shop refuses a second sale of it.
-    expect((await browser.call(env, "/api/orders", { body: { lookId: "mint-cap" }, now: NOW + 4000 })).status).toBe(409);
+    expect((await browser.call(env, "/api/orders", { body: { lookId: PAID.id }, now: NOW + 4000 })).status).toBe(409);
   });
 
   it("signs out: the session is gone", async () => {

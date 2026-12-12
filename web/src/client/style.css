@@ -1,7 +1,7 @@
 /* The shop's own parts on the Unreal Engine page. Phones first: every key is 48 px or more each way, and the bar keeps
    out of the phone's notch. The engine's page owns the rest of the screen; nothing here styles it. */
 
-.raft-ui {
+.shop-ui {
   /* No size of its own: the canvas under it gets every click that is not on a key or a sheet. */
   position: fixed;
   top: 0;
@@ -11,21 +11,21 @@
   z-index: 900;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --raft-ink: #12283a;
-  --raft-paper: #ffffff;
-  --raft-sea: #1f8fc4;
-  --raft-sea-dark: #14668e;
-  --raft-sun: #ffd23f;
-  --raft-warn: #d6223b;
+  --shop-ink: #12283a;
+  --shop-paper: #ffffff;
+  --shop-sea: #1f8fc4;
+  --shop-sea-dark: #14668e;
+  --shop-sun: #ffd23f;
+  --shop-warn: #d6223b;
 
   /* The kit's sheets, in the game's colours (the kit's README, "The colour tokens of the panels"). */
   --n133-font: inherit;
-  --n133-ink: var(--raft-ink);
-  --n133-paper: var(--raft-paper);
-  --n133-gem: var(--raft-sea);
-  --n133-gem-dark: var(--raft-sea-dark);
-  --n133-sun: var(--raft-sun);
-  --n133-warn: var(--raft-warn);
+  --n133-ink: var(--shop-ink);
+  --n133-paper: var(--shop-paper);
+  --n133-gem: var(--shop-sea);
+  --n133-gem-dark: var(--shop-sea-dark);
+  --n133-sun: var(--shop-sun);
+  --n133-warn: var(--shop-warn);
   --n133-radius: 16px;
 }
 
@@ -34,7 +34,7 @@
   display: none;
 }
 
-.raft-bar {
+.shop-bar {
   position: fixed;
   top: calc(10px + env(safe-area-inset-top));
   right: calc(10px + env(safe-area-inset-right));
@@ -44,19 +44,19 @@
 }
 
 /* The engine's page marks its state on <body data-cover>: the keys show only once its loading cover has lifted. */
-body:not([data-cover="lifted"]) .raft-bar,
-body:not([data-cover="lifted"]) .raft-menu {
+body:not([data-cover="lifted"]) .shop-bar,
+body:not([data-cover="lifted"]) .shop-menu {
   display: none;
 }
 
-.raft-key {
+.shop-key {
   min-width: 48px;
   min-height: 48px;
   padding: 0 16px;
   border: 0;
   border-radius: 14px;
-  background: var(--raft-paper);
-  color: var(--raft-ink);
+  background: var(--shop-paper);
+  color: var(--shop-ink);
   font: inherit;
   font-size: 16px;
   font-weight: 700;
@@ -65,54 +65,54 @@ body:not([data-cover="lifted"]) .raft-menu {
   touch-action: manipulation;
 }
 
-.raft-key:focus-visible {
-  outline: 3px solid var(--raft-sun);
+.shop-key:focus-visible {
+  outline: 3px solid var(--shop-sun);
   outline-offset: 2px;
 }
 
-.raft-key-wide {
+.shop-key-wide {
   width: 100%;
-  background: var(--raft-sea);
+  background: var(--shop-sea);
   color: #ffffff;
 }
 
-.raft-pill {
+.shop-pill {
   padding: 6px 12px;
   border-radius: 999px;
-  background: var(--raft-warn);
+  background: var(--shop-warn);
   color: #ffffff;
   font-size: 16px;
   font-weight: 700;
 }
 
-.raft-pill[hidden],
-.raft-menu[hidden] {
+.shop-pill[hidden],
+.shop-menu[hidden] {
   display: none;
 }
 
-.raft-menu {
+.shop-menu {
   position: fixed;
   top: calc(68px + env(safe-area-inset-top));
   right: calc(10px + env(safe-area-inset-right));
   width: min(320px, calc(100vw - 20px));
   padding: 16px;
   border-radius: 16px;
-  background: var(--raft-paper);
-  color: var(--raft-ink);
+  background: var(--shop-paper);
+  color: var(--shop-ink);
   font-size: 16px;
   box-shadow: 0 10px 30px rgba(8, 30, 50, 0.35);
 }
 
-.raft-menu p {
+.shop-menu p {
   margin: 0 0 8px;
 }
 
-.raft-menu-address {
+.shop-menu-address {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   overflow-wrap: anywhere;
 }
 
-.raft-qr {
+.shop-qr {
   display: flex;
   justify-content: center;
 }

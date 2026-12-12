@@ -21,7 +21,7 @@ may be copied there.**
 | `Config/` | The project's settings. `DefaultGame.ini` names what the cook must take (`+DirectoriesToAlwaysCook`): the plugin's materials are loaded by name, so only this line gets them into a build. |
 | `pc/` | `build.ps1` (the builds), `setup.ps1` (the programs), `ssh.ps1` (optional: SSH for a helper on another computer). |
 | `web/` | The Worker and the page's shop. Its own README says how it fits together. |
-| `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). |
+| `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. |
 | `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `bridge.ts` (the page's half of the bridge), `body.ts` (builds the kit's character and sends it to the game), `admin.ts` (the admin's panel). |
 | `web/src/worker/` | The server. See "Never change". The shop, both sign-ins and the admin **are the package's**: these files only set them up on this game's tables and settings. |
 | `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the bridge's line format (`line.ts`), the body's bytes (`body-bytes.ts`), the security headers (`security.ts`). |
@@ -50,7 +50,8 @@ powershell -ExecutionPolicy Bypass -File pc\build.ps1 -Step web        # build, 
 npm install
 npm run game       # Packaged/Wasm into the local bucket
 npm run dev        # http://localhost:8787
-npm run check      # typecheck + tests + build: run it before every commit
+npm run check      # typecheck + tests + build: run it before every commit. About 1 to 3 minutes: the tests are most of it.
+npm run player -- --all   # a signed-in test player in the LOCAL database who owns every look (see "Try a look" in web/README.md)
 ```
 
 - **Compile for Windows before every web build.** The same C++ compiles in 2 minutes with MSVC, and most mistakes show
@@ -58,12 +59,36 @@ npm run check      # typecheck + tests + build: run it before every commit
 - **Read a build's output, not only its exit code.** The engine's SDK check exits 0 when it checked nothing.
 - **Put a choice that can be wrong on the side that builds in seconds.** A scale, a colour, a direction or a text
   belongs in `web/` when it can be there.
-- The editor target (`-Step editor`, `-Step materials`) does not build while the Unreal Editor is open.
+- The editor target does not build while the Unreal Editor is open. `-Step editor`, `-Step materials` and `-Step web`
+  all build it: the cook of a web build runs the editor's own program.
+- The first web build writes in the project: an Android section in `Config/DefaultEngine.ini` (the engine adds it; it
+  holds a `SecurityToken` for a tool that a web game never uses), `Content/Collections`, `Content/Developers` and
+  `Build/Wasm`. Leave them, and tell the creator.
+- Run `npm run check` before a web build, not after: it needs no engine build, and it finds a wrong word in minutes.
 - Emscripten must be 6.0.10 exactly. Never run `emsdk install latest`.
 - A file copied from a Mac with `tar` brings `._name` files, and the engine's build tool fails on them
   (`COPYFILE_DISABLE=1 tar --exclude '._*'`).
 - Local secrets go in `web/.dev.vars`. Git ignores it.
 - Test on a phone first (portrait and landscape), then a tablet, then a computer.
+
+## In a game of your own
+
+A creator's own game takes three folders of this repository: `Plugins/NanoPage`, `pc` and `web`. It does not take
+`Source/NanoStarter`: that is the example, and a model to read.
+
+- **The tests name no game.** They read the game's name from `web/src/shared/game.ts`, the looks from
+  `web/looks.json`, and the game's C++ from every `.cpp` and `.h` file under `Source/`. So they pass in a game of any
+  name with no change to a test. When one fails after a copy, the game is wrong, not the test.
+- **What the tests ask of the game's C++:** that it reads the four words of the page's line (`body`, `hat`, `hatcolor`,
+  `sheet`) and knows the four hat words; that it tells the page what it shows, as
+  `"worn body=%s hat=%s hatcolor=%s sheet=%d"`; and that `web/src/client/bridge.ts` has a reader (`onGame`) for each
+  line that the C++ tells, and for no other.
+- **The `round` line is the raft game's own** (`result`, `seconds`, `crates`). Write the game's own line and its own
+  reader in `bridge.ts`, or take both out.
+- **The names to set:** `web/README.md`, "Put it online". The database's id stays as it is until the game goes online.
+- **The character:** a game with its own character says `character: "own"` in `web/src/shared/game.ts`. The web target
+  lights with one directional light, so a lit material is black on the sides away from the sun. The plugin's toon
+  material (`NanoToon.h`) asks the engine for no light: offer it to the creator when the character looks black.
 
 ## The bridge: how to add a fact
 
@@ -112,8 +137,10 @@ pose each frame; the component draws them and tells the page how the actor moves
 - A look only changes how the character looks.
 - A price is US dollars in `looks.json`. The server sets the Nano amount at the moment of the order, and the page shows
   what the server said. Amounts are text and BigInt, never a floating-point number.
-- A new hat shape is C++ (`RaftCharacter.cpp`, and its word in `HATS` in `web/src/shared/looks.ts`): it needs a new
-  engine build. A new colour or price does not.
+- **The hat words are a closed list of the kit: `cap`, `beanie`, `crown`, `tophat`.** `looks.json` takes no other word
+  (`checkLooks` of `@nano133/nanoterra/looks` refuses it), and a game cannot add one. The game's C++ decides what shape
+  each word builds (`RaftCharacter.cpp`), so a "wizard hat" can be the shape that this game builds for `tophat`. A new
+  shape needs a new engine build. A new colour or price does not. The admin's Shelf draws the kit's own flat hat.
 - The admin's Shelf never writes: "Copy for my AI" gives a text, and the change to `looks.json` is yours to make.
 
 ## Never change (ask the creator first, and say why it is a risk)

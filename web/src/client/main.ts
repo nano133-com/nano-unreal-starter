@@ -18,7 +18,7 @@ import type { Body } from "./body";
 import { holdPointer, onBody, onRound, onWorn, tellGame, whenGameIsThere } from "./bridge";
 import { personCheck } from "./turnstile";
 
-const WORN_KEY = "raft.worn.v1";
+const WORN_KEY = "worn.v1";
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -30,15 +30,15 @@ const shortAddress = (a: string) => `${a.slice(0, 10)}…${a.slice(-6)}`;
 
 // ---- the page's own parts: a bar with two keys, over the engine's canvas ----
 
-const testFlag = el("span", { class: "raft-pill", hidden: "" }, "Test mode");
-const shopKey = el("button", { class: "raft-key", type: "button" }, "Shop");
-const accountKey = el("button", { class: "raft-key", type: "button", "aria-haspopup": "true" }, "Sign in");
-const menuAddress = el("p", { class: "raft-menu-address" });
-const signOutKey = el("button", { class: "raft-key raft-key-wide", type: "button" }, "Sign out");
-const menu = el("div", { class: "raft-menu", role: "group", "aria-label": "Your account", hidden: "" }, el("p", {}, "Signed in as"), menuAddress, signOutKey);
-const bar = el("div", { class: "raft-bar" }, testFlag, shopKey, accountKey);
+const testFlag = el("span", { class: "shop-pill", hidden: "" }, "Test mode");
+const shopKey = el("button", { class: "shop-key", type: "button" }, "Shop");
+const accountKey = el("button", { class: "shop-key", type: "button", "aria-haspopup": "true" }, "Sign in");
+const menuAddress = el("p", { class: "shop-menu-address" });
+const signOutKey = el("button", { class: "shop-key shop-key-wide", type: "button" }, "Sign out");
+const menu = el("div", { class: "shop-menu", role: "group", "aria-label": "Your account", hidden: "" }, el("p", {}, "Signed in as"), menuAddress, signOutKey);
+const bar = el("div", { class: "shop-bar" }, testFlag, shopKey, accountKey);
 /** The sheets' parent. The kit's colour tokens are set on it (style.css). */
-const root = el("div", { id: "raft-ui", class: "raft-ui" }, bar, menu);
+const root = el("div", { id: "shop-ui", class: "shop-ui" }, bar, menu);
 document.body.append(root);
 
 let config: Config = { name: GAME.name, testMode: true, turnstileSiteKey: null };
@@ -188,7 +188,7 @@ function renderAccount() {
 const signinSheet = mountPlayerSignin(root, {
   name: GAME.name,
   passkey: false,
-  qr: (text) => el("div", { class: "raft-qr" }, qrSvg(text, "QR code to sign in with your wallet")),
+  qr: (text) => el("div", { class: "shop-qr" }, qrSvg(text, "QR code to sign in with your wallet")),
   personCheck: (box) => personCheck(config.turnstileSiteKey, box),
 });
 const signinRoot = root.querySelector<HTMLElement>(".n133-signin.n133s-sheet");

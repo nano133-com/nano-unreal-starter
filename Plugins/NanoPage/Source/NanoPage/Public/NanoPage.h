@@ -31,7 +31,7 @@ namespace NanoPage
 {
 	/**
 	 * Puts window.nanoPage on the page, and sends the 'nano-page' window event when it is there. Call it once when the
-	 * game starts (a game mode's BeginPlay). Game thread; a second call does nothing.
+	 * game starts (the starter: its game mode's InitGame; a BeginPlay is as good). Game thread; a second call does nothing.
 	 */
 	NANOPAGE_API void Install();
 
