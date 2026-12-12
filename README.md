@@ -113,7 +113,8 @@ Then, in `web\`:
 ```sh
 npm install
 npm run game     # puts Packaged/Wasm into the bucket on this computer
-npm run dev      # http://localhost:8787 (the server prints it as http://127.0.0.1:8787)
+npm run up       # starts the game's server and keeps it running: http://localhost:8787 (it prints http://127.0.0.1:8787)
+npm run down     # stops it
 npm run player -- --all   # optional: a signed-in test player on this computer, to see a look on the character
 ```
 

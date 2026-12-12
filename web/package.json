@@ -10,6 +10,8 @@
     "game": "node scripts/put-game.mjs",
     "player": "node scripts/test-player.mjs",
     "dev": "npm run build && wrangler d1 migrations apply DB --local && wrangler dev --local",
+    "up": "node scripts/dev-server.mjs up",
+    "down": "node scripts/dev-server.mjs down",
     "deploy": "npm run build && wrangler d1 migrations apply DB --remote && wrangler deploy",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.client.json --noEmit",

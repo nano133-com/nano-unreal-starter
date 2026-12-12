@@ -49,7 +49,8 @@ powershell -ExecutionPolicy Bypass -File pc\build.ps1 -Step web        # build, 
 # In web/:
 npm install
 npm run game       # Packaged/Wasm into the local bucket
-npm run dev        # http://localhost:8787
+npm run up         # the game's server, as a process of its own: it prints the address (http://127.0.0.1:8787)
+npm run down       # stops it
 npm run check      # typecheck + tests + build: run it before every commit. About 1 to 3 minutes: the tests are most of it.
 npm run player -- --all   # a signed-in test player in the LOCAL database who owns every look (see "Try a look" in web/README.md)
 ```
@@ -78,6 +79,9 @@ npm run player -- --all   # a signed-in test player in the LOCAL database who ow
   the creator. A scan for secrets finds the `SecurityToken` line, and the public
   test numbers in `web/src/worker/warm.ts`: neither is a secret.
 - Run `npm run check` before a web build, not after: it needs no engine build, and it finds a wrong word in minutes.
+- **One server, started with `npm run up`.** It keeps running after you answer the creator, and the next helper stops
+  it or starts it again with the same two commands. Start it again after `npm run check` or `npm run build`. Do not
+  start a second one beside it (`web/README.md`, "Run it on this computer").
 - **A web build's log stands still for 12 to 18 minutes,** from the editor's link to the end, while the game compiles
   and links for the web (`em++`, `wasm-opt`). The build did not stop: the process list shows `em++`. Wait for
   `BUILD SUCCESSFUL` or `BUILD FAILED` in the log file.

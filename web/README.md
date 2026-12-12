@@ -45,7 +45,8 @@ inline style.
 ```sh
 npm install
 npm run game        # puts ../Packaged/Wasm (the engine's packaged build) into the local bucket: about a minute
-npm run dev         # builds the shop and the admin, makes the local database, starts the Worker (http://localhost:8787)
+npm run up          # starts the game's server and keeps it running: it prints the address (http://127.0.0.1:8787)
+npm run down        # stops it
 npm run check       # the type checks, the tests and the build: run it before every commit (1 to 3 minutes)
 ```
 
@@ -53,8 +54,16 @@ The server prints its address as `http://127.0.0.1:8787`. On Windows it listens 
 program that forwards a port to it must name `127.0.0.1`, not `localhost`. In a browser on the same computer both
 addresses open the game.
 
-`npm run game` can run while the server runs, and the server then gives the new build with no new start. A running
-server also gives the files of a new `npm run build` at once.
+`npm run up` runs `npm run dev` (the build of the shop and the admin, the local database's tables, the Worker) as a
+process of its own: it still runs after the command window, or the AI helper, that started it ends. It stops this
+game's older server first, so there is one server and it has the newest build. Its output is in
+`.wrangler/dev-server.log`. `npm run down -- --port 8787` stops a server that another window started. `npm run dev`
+alone still works: it runs in the window, and it ends with it.
+
+`npm run game` can run while the server runs, and the server then gives the new build with no new start. **After
+`npm run build` or `npm run check`, start the server again (`npm run up`).** Both empty `dist/client` and write it
+again, and a server that ran through that can answer 404 for the admin's files (seen on Windows). A second server
+of one game gets the next port (8788) and shares the local database with the first: keep one.
 
 `../Packaged/Wasm` is the folder that `pc\build.ps1 -Step web` makes. It is not in git: it is a build result, and its
 page files are Epic's. `npm run build` is two builds: the shop's (`vite.config.ts`), then the admin's
@@ -118,16 +127,14 @@ internet (CoinGecko) for a test order: it sends nothing else out of this compute
 
 ### Keep the server running
 
-`npm run dev` ends with the command window, or with the helper's own command, that started it. To keep it running
-on Windows, start it as a process of its own (PowerShell):
+`npm run up`, above. On Windows it starts the server through Windows' own process service
+(`Invoke-CimMethod -ClassName Win32_Process -MethodName Create`), because a child process ends with the session or
+the job of the program that started it. Two lab runs proved that way by hand before the script had it: the server
+still answered after the helper's own program ended. `npm run down` stops the server with every process that it
+started (on Windows: `taskkill /PID <id> /T /F`).
 
-```powershell
-Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = 'cmd.exe /c "cd /d C:\path\to\game\web && npm run dev > dev-server.log 2>&1"' }
-```
-
-It prints the process id. To stop the server: `taskkill /PID <that id> /T /F` (`/T` also stops npm, wrangler and
-workerd, which it started). It listens on `127.0.0.1` only. A lab run proved this way: the server still answered
-after the helper's own program ended.
+On Windows, PowerShell shows a red "NativeCommandError" for a program that writes to its error stream while its
+output goes to a file (`git pull`, vite's `[EVAL]` warning). That is not a failure: read the exit code.
 
 ## Put it online
 
