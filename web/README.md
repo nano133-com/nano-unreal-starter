@@ -116,7 +116,8 @@ a rule: every player can type it.
   finished frame in the page: `canvas.toDataURL()` inside one `requestAnimationFrame` (or wrap `getCurrentTexture` and
   `queue.submit` before the game starts), or ask a person to look.
 - `#record=2359296,1642` at the end of the address shows a Nanoterra player's own character (test mode only), and
-  `window.nanoPage.body(new Uint8Array(0))` takes the body away.
+  `window.nanoPage.body(new Uint8Array(0))` takes the body away. That character looks like the kit's first body in
+  its own blue shirt.
 
 ### What a player clicks
 

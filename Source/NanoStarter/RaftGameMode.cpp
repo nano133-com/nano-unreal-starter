@@ -60,8 +60,9 @@ void ARaftGameMode::BuildScene()
 	}
 
 	// The sun and the sky. The web build draws with the engine's mobile renderer, and that one lights with ONE directional
-	// light: a second one (a fill) does nothing there, and the sides away from the sun were black. The light of the sky is
-	// what fills them. It is a picture of the scene itself; on the web the engine takes that picture again once loading settles.
+	// light: a second one (a fill) does nothing there, and the sides away from the sun are black on a lit material. The
+	// sky light below does NOT fill them in a web build (a game that copied it saw no change). What keeps this game's
+	// things from going black is the toon material (RaftShapes::PaintToon), which asks the engine for no light.
 	if (ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(FVector(0.f, 0.f, 1000.f), RaftShapes::SunTurn()))
 	{
 		if (ULightComponent* Light = Sun->GetLightComponent())

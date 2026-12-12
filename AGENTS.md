@@ -81,7 +81,11 @@ npm run player -- --all   # a signed-in test player in the LOCAL database who ow
 - Run `npm run check` before a web build, not after: it needs no engine build, and it finds a wrong word in minutes.
 - **One server, started with `npm run up`.** It keeps running after you answer the creator, and the next helper stops
   it or starts it again with the same two commands. Start it again after `npm run check` or `npm run build`. Do not
-  start a second one beside it (`web/README.md`, "Run it on this computer").
+  start a second one beside it (`web/README.md`, "Run it on this computer"). "One server" means one at a time:
+  `npm run up` after a later build of the web side (a changed switch, new pictures) replaces the server, and that is
+  right. A second server beside the first is what is wrong.
+- **Run the check again after new files in `web/public`.** `test/listing.test.ts` reads the listing's two pictures: a
+  check that ran before the pictures were made did not check them.
 - **A web build's log stands still for 12 to 18 minutes,** from the editor's link to the end, while the game compiles
   and links for the web (`em++`, `wasm-opt`). The build did not stop: the process list shows `em++`. Wait for
   `BUILD SUCCESSFUL` or `BUILD FAILED` in the log file.
@@ -131,12 +135,20 @@ A creator's own game takes three folders of this repository: `Plugins/NanoPage`,
   movable, and in a Shipping build it says nothing. Give the toon material the same turn. Check it in a picture: a sun
   at pitch -50 gives shadows nearly as long as the things are tall. A light that the editor placed in a map does not
   have this fault.
-- **A scene with no sky light.** With the sun alone, every lit thing is black on the side away from the sun, also
-  when the sun's turn is right. `RaftGameMode.cpp` spawns a sky light (`ASkyLight`, movable) beside the sun: a soft
-  light from all sides. A game whose scene has none has this fault. Tell the creator before the web build, and
-  offer it: after the build it costs a second build.
+- **Things that are black on the side away from the sun.** In a web build every lit material (the engine's
+  `BasicShapeMaterial` too) is black on the side away from the sun, also when the sun's turn is right. **A sky light
+  does not fix it.** `RaftGameMode.cpp` spawns one (`ASkyLight`, movable), and a game that copied those lines into its
+  scene saw no change in its web build (Chrome 158, WebGPU). What is shown to work is the plugin's toon material
+  (`NanoToon::Paint`, as `RaftShapes::PaintToon` uses it): it asks the engine for no light, and it gives the dark side
+  a tone of its own. The starter's crates and its character have it, and so they are never black. Look at the game's
+  materials before the web build. Tell the creator, and offer the toon material for the things that are lit: after
+  the build it costs a second build.
+- **A fix from these notes is not a promise.** After the build, look at it in a picture, and tell the creator if it
+  worked.
 - **The pictures of the listing** (`web/public/art/wide.jpg`, `tall.jpg`) are the starter's own game. Make the game's
-  own before the game goes to Nanoterra.
+  own before the game goes to Nanoterra. The camera is behind the player: press S for a moment, and the character
+  faces the camera. Lines that the engine itself draws (a score, a clock) stay in a picture of the canvas. They are
+  fine when they name no price.
 
 ## The bridge: how to add a fact
 
@@ -183,12 +195,18 @@ pose each frame; the component draws them and tells the page how the actor moves
   arrives, and back to its own head when the body goes.
 - **A hat's size and height on the kit's head are two numbers on the page:** `HAT_SCALE` and `HAT_LIFT` in
   `web/src/client/body.ts`. They fit the starter's own hats (made for a head 68 cm wide). A game with other hats
-  changes them. It is a change of the web side: no engine build. Look at each hat in a picture.
+  changes them. It is a change of the web side: no engine build. Look at each hat in a picture. `HAT_SCALE` is the
+  kit's head width over the width of the head that the game's hats are made for. `HAT_LIFT` goes from the middle of
+  the kit's head up to the place that is height 0 for the game's hats (the starter's: the flat top of its head).
 - **A game can have both** its own character and the kit's: the component on the player's actor, the game's own
   character hidden while a body is there, and the ONE switch (`character` in `web/src/shared/game.ts`) says which.
 - To see it on a computer where nobody can sign in: `#record=2359296,1642` at the end of the game's address shows a
   Nanoterra player's own character (in test mode only), and `window.nanoPage.body(new Uint8Array(0))` in the browser's
-  console takes the body away, so the game's own character must show again.
+  console takes the body away, so the game's own character must show again. That record's character has the shape
+  and the hair of the kit's first body. The difference to look for is the shirt: its own blue, where the first body
+  wears the free look's colour.
+- A game needs no `Tones` and no `SetMotion` call, though `RaftCharacter.cpp` has both: the component's own tones
+  are the same numbers, and with no `SetMotion` it reads how the actor moves.
 - **The body is display only.** Never give a body a different collider, mass, jump or reach.
 - The toon material asks the engine for no light: the web target lights with one directional light only, and the sides
   away from it would be black. Give the component the turn of the game's sun (`SunTurn`).
