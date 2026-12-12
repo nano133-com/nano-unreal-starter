@@ -67,6 +67,11 @@ void ARaftGameMode::BuildScene()
 		if (ULightComponent* Light = Sun->GetLightComponent())
 		{
 			Light->SetMobility(EComponentMobility::Movable);
+			// Set the turn again after the spawn, and only now: the engine refuses to turn a light that is not movable.
+			// A directional light actor has a turn of its own (pitch -46), and a spawn multiplies the given turn with it:
+			// the sun would point nearly straight down, with every upright side dark, and the toon material's tones
+			// (which take SunTurn) would not agree with the shadows.
+			Light->SetWorldRotation(RaftShapes::SunTurn());
 			Light->SetIntensity(T.SunIntensity);
 		}
 	}

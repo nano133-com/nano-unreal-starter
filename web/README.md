@@ -72,7 +72,9 @@ npm run player -- --remove     # takes the test players out again
 ```
 
 It prints one line to paste into the browser's console on the game's page. Then open the shop: each look that the
-test player owns has a Wear key. The script writes only to the database on this computer (`.wrangler`). It cannot
+test player owns has a Wear key. A test player of `--all` has no Buy key. To see the pay screen, make a test player
+with no look (`npm run player`) and press Buy two times: the order is a test order, and the local server reads the
+XNO price from the internet for it (the tests never do). `--remove` takes the test players' orders out too. The script writes only to the database on this computer (`.wrangler`). It cannot
 write to the database on Cloudflare, where only a paid order gives a look.
 
 **One line in the console.** The page tells the game the look as one line, and anyone can type that line:
@@ -83,6 +85,16 @@ window.nanoPage.set("body=ff8a3d hat=cap hatcolor=1c6e4f sheet=0")
 
 The character changes at once. This tests the game's C++ alone, not the shop. It is also why a look may never change
 a rule: every player can type it.
+
+### For a browser that a program drives
+
+- `<body data-cover="lifted">`: the game shows (the engine's loading cover is gone).
+- `<html data-game-worn>`, `<html data-game-round>`, `<html data-game-body>`: the newest line of each name that the game
+  told the page, as JSON.
+- The page's own keys are in `#shop-ui`, with the class `shop-key`. The kit's sheets have the kit's own classes
+  (`n133s-...`): read them from the page, they are not this folder's.
+- The game holds the pointer while a player looks around. To turn the camera, click the canvas once, then send
+  `mousemove` events with `movementX` to it.
 
 ### What a player clicks
 
@@ -102,6 +114,8 @@ npx wrangler d1 create <your-game>
 
 Then put your own names in three places: `name`, the bucket's name and the database's name and id in `wrangler.jsonc`;
 `BUCKET` in `scripts/put-game.mjs`; the game's words in `src/shared/game.ts` (its name, one line, the creator's name).
+The two pictures of the listing (`public/art/wide.jpg`, 1600 x 900, and `tall.jpg`, 900 x 1600) are the starter's own
+game: make your game's own before you send the game to Nanoterra.
 The names can be set before the game goes online. The database's id cannot: `wrangler d1 create` prints it, so leave
 the zeros until then. The `name` in `package.json` shows nowhere: change it or leave it.
 

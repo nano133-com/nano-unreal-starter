@@ -83,7 +83,8 @@ plays the same.
 ## What you need
 
 - A Windows 10 or 11 computer with a solid-state drive. A mid-range gaming PC of 2020 is enough. The engine, Visual
-  Studio and Emscripten take about 80 GB together. After them, each game takes about 8 GB more for its build files.
+  Studio and Emscripten take about 80 GB together. After them, each game takes about 8 GB more for its build files:
+  have 10 GB free or more before a game's first web build.
 - Unreal Engine 5.9.0 from the Epic Games Launcher, **with the web target platform added in the engine's Options**.
 - Visual Studio 2022 with the C++ game workloads, and Emscripten 6.0.10 exactly. `pc\setup.ps1` installs both.
 - Node.js 22.12 or later, for `web/` (tested with Node.js 24). Emscripten brings one and puts it on the path.

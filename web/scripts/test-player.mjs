@@ -1,10 +1,10 @@
 // Makes a test player in the database ON THIS COMPUTER, so that you can see a look on the character with no wallet
 // and no payment. Signing in with a wallet works only online; this is the way to try a look before that.
 //
-//   npm run player                      # a signed-in test player who owns nothing
+//   npm run player                      # a signed-in test player who owns nothing: it has a Buy key on every look
 //   npm run player -- mint-cap captain  # ... who owns these looks of looks.json
-//   npm run player -- --all             # ... who owns every look
-//   npm run player -- --remove          # takes every test player out again
+//   npm run player -- --all             # ... who owns every look: it has a Wear key on every look, and no Buy key
+//   npm run player -- --remove          # takes every test player out again, with the orders that it made
 //
 // It prints one line to paste into the browser's console on the game's page. That line sets the session cookie; the
 // page then shows the player as signed in, and the Looks sheet has a Wear key for each look that the player owns.
@@ -32,7 +32,7 @@ const args = process.argv.slice(2);
 await wrangler("d1", "migrations", "apply", "DB", "--local");
 
 if (args.includes("--remove")) {
-  await sql(`DELETE FROM sessions WHERE address IN ${theirs}; DELETE FROM owned WHERE player IN ${theirs}; DELETE FROM meta WHERE key LIKE '${MARK}:%';`);
+  await sql(`DELETE FROM sessions WHERE address IN ${theirs}; DELETE FROM owned WHERE player IN ${theirs}; DELETE FROM orders WHERE player IN ${theirs}; DELETE FROM meta WHERE key LIKE '${MARK}:%';`);
   console.log("The test players are gone from the local database. In the browser, press Sign out (or close the tab).");
   process.exit(0);
 }

@@ -57,6 +57,15 @@ npm run player -- --all   # a signed-in test player in the LOCAL database who ow
 - **Compile for Windows before every web build.** The same C++ compiles in 2 minutes with MSVC, and most mistakes show
   there. A web build that fails after 20 minutes is the dearest way to find a missing include.
 - **Read a build's output, not only its exit code.** The engine's SDK check exits 0 when it checked nothing.
+  `pc\build.ps1` prints the engine's folder (`engine:`), the file with the whole output (`log:`) and the last 40
+  lines. Search the log file for `Error:` and `Warning:`.
+- **Three warnings of a web build are known and did no harm** on the computer that built this starter: `em++` about
+  `-pthread` with `ALLOW_MEMORY_GROWTH`, `UTS: Timed out waiting for the Unreal Trace Server`, and
+  `Plugin 'Fab' does not list plugin 'ToolsetRegistry'`. Any other warning is worth a look.
+- A game's build files are about 7 GB (`Intermediate`, `Binaries`, `Saved`). Check the drive's free space before a
+  game's first web build: 10 GB or more.
+- The compile for Windows starts the engine's build helper, which listens on a port of the computer while it runs
+  (`UbaServer - Listening on 0.0.0.0:1345`). `-Step verify` makes a `Packaged\logs` folder where it runs.
 - **Put a choice that can be wrong on the side that builds in seconds.** A scale, a colour, a direction or a text
   belongs in `web/` when it can be there.
 - The editor target does not build while the Unreal Editor is open. `-Step editor`, `-Step materials` and `-Step web`
@@ -76,6 +85,13 @@ npm run player -- --all   # a signed-in test player in the LOCAL database who ow
 A creator's own game takes three folders of this repository: `Plugins/NanoPage`, `pc` and `web`. It does not take
 `Source/NanoStarter`: that is the example, and a model to read.
 
+- **What the game's project files need:** `NanoPage` in the `.uproject`, two times (`Plugins`, with `Enabled`, and the
+  module's `AdditionalDependencies`), `NanoPage` in the module names of the game's `Build.cs`, and the line in
+  `Config/DefaultGame.ini` that cooks `/NanoPage/Materials`. `ProceduralMeshComponent` is the plugin's own need and the
+  plugin names it: a game adds it only when its own C++ uses a procedural mesh.
+- **The class that reads the page's line must tick in a pause** (`PrimaryActorTick.bTickEvenWhenPaused = true`, as in
+  `RaftGameMode.cpp`). The game pauses while a sheet is open (`sheet=1`). A class that does not tick in a pause never
+  hears `sheet=0`, and the game never starts again.
 - **The tests name no game.** They read the game's name from `web/src/shared/game.ts`, the looks from
   `web/looks.json`, and the game's C++ from every `.cpp` and `.h` file under `Source/`. So they pass in a game of any
   name with no change to a test. When one fails after a copy, the game is wrong, not the test.
@@ -87,8 +103,19 @@ A creator's own game takes three folders of this repository: `Plugins/NanoPage`,
   reader in `bridge.ts`, or take both out.
 - **The names to set:** `web/README.md`, "Put it online". The database's id stays as it is until the game goes online.
 - **The character:** a game with its own character says `character: "own"` in `web/src/shared/game.ts`. The web target
-  lights with one directional light, so a lit material is black on the sides away from the sun. The plugin's toon
-  material (`NanoToon.h`) asks the engine for no light: offer it to the creator when the character looks black.
+  lights with one directional light, so a lit material is dark on the sides away from the sun. Look at the game's
+  materials BEFORE the web build: when the character uses a lit material, tell the creator then, and offer the
+  plugin's toon material (`NanoToon.h`), which asks the engine for no light. To find it out after the build costs a
+  second build.
+- **The sun's real turn.** A directional light actor has a turn of its own (pitch -46), and `SpawnActor` multiplies
+  the turn that you give with it. A sun spawned at pitch -50 points nearly straight down, and then every upright
+  side is dark. Set the turn again after the spawn, as `RaftGameMode.cpp` does: make the light movable first
+  (`SetMobility`), then `SetWorldRotation` on the light's component. The engine refuses to turn a light that is not
+  movable, and in a Shipping build it says nothing. Give the toon material the same turn. Check it in a picture: a sun
+  at pitch -50 gives shadows nearly as long as the things are tall. A light that the editor placed in a map does not
+  have this fault.
+- **The pictures of the listing** (`web/public/art/wide.jpg`, `tall.jpg`) are the starter's own game. Make the game's
+  own before the game goes to Nanoterra.
 
 ## The bridge: how to add a fact
 
@@ -111,6 +138,9 @@ The rules, which are about money and fairness:
 
 - **Nothing that the page says may change a rule, a score, a speed or a collider.** A player can type any line into the
   browser's console. A look is display only.
+- **The pause is the one thing that the line changes** (`sheet=1` pauses the game). So a player can pause a timed
+  round from the console. That is why a time or a score of the game is for the player's own screen only: never send
+  one to a server as a fact.
 - **Never give a sale, a prize or a score on a line of the game alone.** A player can make any `nano-game` event in the
   console. What a player owns comes from the server (`/api/me`), and only a paid order gives a look.
 - **Neither side waits for the other.** The game thread is a Worker in the browser. A call that waits across the two

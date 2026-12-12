@@ -32,6 +32,10 @@ namespace NanoToon
 	 * Gives a thing the toon look in one colour. SunTurn is the turn of the game's sun (its directional light): the
 	 * tones follow it. The colour of each vertex, if the mesh has one, shows through. Null when the material is not
 	 * there: the thing then keeps the material that it had.
+	 *
+	 * Give the light's REAL turn. A directional light actor has a turn of its own (pitch -46), and SpawnActor multiplies
+	 * the turn that it gets with it: make the light movable and set its turn again after the spawn, or read the turn
+	 * from the light.
 	 */
 	NANOPAGE_API UMaterialInstanceDynamic* Paint(UPrimitiveComponent* Mesh, const FLinearColor& Color, const FRotator& SunTurn, const FLinearColor& Tones = DefaultTones);
 }
