@@ -53,6 +53,9 @@ The server prints its address as `http://127.0.0.1:8787`. On Windows it listens 
 program that forwards a port to it must name `127.0.0.1`, not `localhost`. In a browser on the same computer both
 addresses open the game.
 
+`npm run game` can run while the server runs, and the server then gives the new build with no new start. A running
+server also gives the files of a new `npm run build` at once.
+
 `../Packaged/Wasm` is the folder that `pc\build.ps1 -Step web` makes. It is not in git: it is a build result, and its
 page files are Epic's. `npm run build` is two builds: the shop's (`vite.config.ts`), then the admin's
 (`vite.admin.config.ts`) into the same folder. Neither one is the engine's build.
@@ -95,6 +98,8 @@ a rule: every player can type it.
   (`n133s-...`): read them from the page, they are not this folder's.
 - The game holds the pointer while a player looks around. To turn the camera, click the canvas once, then send
   `mousemove` events with `movementX` to it.
+- `#record=2359296,1642` at the end of the address shows a Nanoterra player's own character (test mode only), and
+  `window.nanoPage.body(new Uint8Array(0))` takes the body away.
 
 ### What a player clicks
 
@@ -114,8 +119,10 @@ npx wrangler d1 create <your-game>
 
 Then put your own names in three places: `name`, the bucket's name and the database's name and id in `wrangler.jsonc`;
 `BUCKET` in `scripts/put-game.mjs`; the game's words in `src/shared/game.ts` (its name, one line, the creator's name).
-The two pictures of the listing (`public/art/wide.jpg`, 1600 x 900, and `tall.jpg`, 900 x 1600) are the starter's own
-game: make your game's own before you send the game to Nanoterra.
+The two pictures of the listing (`public/art/wide.jpg` and `tall.jpg`) are the starter's own game: make your game's
+own before you send the game to Nanoterra. The rule, which `test/listing.test.ts` checks: a JPEG under 1 MB each, the
+wide one 960 x 540 or more, the tall one 540 x 720 or more. 1600 x 900 and 900 x 1600 are good sizes. To take them
+from the game: a browser window of the picture's size, the page's own keys hidden (`#shop-ui`), saved as JPEG.
 The names can be set before the game goes online. The database's id cannot: `wrangler d1 create` prints it, so leave
 the zeros until then (zeros there mean: this game is not online yet). The `name` in `package.json` shows only in
 npm's own output: change it or leave it.
@@ -217,6 +224,15 @@ game's C++ from every `.cpp` and `.h` file under `../Source`. A game that copied
 `test/page.test.ts` asks of that C++: the four words of the page's line and the four hat words, the line
 `"worn body=%s hat=%s hatcolor=%s sheet=%d"` that the game says back, and a reader in `src/client/bridge.ts` for each
 line that the C++ tells (`NanoPage::Tell`) and for no other. The starter's `round` line is the raft game's own.
+
+## Sign in from Nanoterra
+
+The kit's part is `src/worker/nanoterra.ts`. It needs a client id (`NANOTERRA_CLIENT_ID` in `wrangler.jsonc`) and a
+secret (`NANOTERRA_SECRET`, a Cloudflare secret, never a file). The creator gets both on
+[nanoterra.party/launch](https://nanoterra.party/launch) after the game is online and sent. Until then
+`/nanoterra/start` answers 503 "not set up", and that is right. The listing file says `signin: "exchange"` before the
+two exist: the launch page reads the listing first, and gives the two after. So this part cannot be tried on this
+computer.
 
 ## Not here
 

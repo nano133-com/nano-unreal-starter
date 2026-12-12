@@ -74,6 +74,8 @@ npm run player -- --all   # a signed-in test player in the LOCAL database who ow
   holds a `SecurityToken` for a tool that a web game never uses), `Content/Collections`, `Content/Developers` and
   `Build/Wasm`. Leave them, and tell the creator.
 - Run `npm run check` before a web build, not after: it needs no engine build, and it finds a wrong word in minutes.
+- **A web build's log stands still for 12 minutes or more near the end,** while the game links (`em++`, `wasm-opt`).
+  The build did not stop. Wait for `BUILD SUCCESSFUL` or `BUILD FAILED` in the log file.
 - Emscripten must be 6.0.10 exactly. Never run `emsdk install latest`.
 - A file copied from a Mac with `tar` brings `._name` files, and the engine's build tool fails on them
   (`COPYFILE_DISABLE=1 tar --exclude '._*'`).
@@ -156,7 +158,18 @@ pose each frame; the component draws them and tells the page how the actor moves
 
 - Place the component at the actor's feet. Set `Height` in centimetres.
 - `OnBody` fires when a body arrives or goes: hide or show the game's own character there.
-- `Head()` is the head's frame: attach a hat to it.
+- **Set the component's place, `Height`, `SunTurn` and `OnBody` before `Super::BeginPlay()`,** as `RaftCharacter.cpp`
+  does. A body that the page gave before the actor began arrives inside that call.
+- `Head()` is the head's frame: attach a hat to it. A game with hats moves the hat's root to `Head()` when a body
+  arrives, and back to its own head when the body goes.
+- **A hat's size and height on the kit's head are two numbers on the page:** `HAT_SCALE` and `HAT_LIFT` in
+  `web/src/client/body.ts`. They fit the starter's own hats (made for a head 68 cm wide). A game with other hats
+  changes them. It is a change of the web side: no engine build. Look at each hat in a picture.
+- **A game can have both** its own character and the kit's: the component on the player's actor, the game's own
+  character hidden while a body is there, and the ONE switch (`character` in `web/src/shared/game.ts`) says which.
+- To see it on a computer where nobody can sign in: `#record=2359296,1642` at the end of the game's address shows a
+  Nanoterra player's own character (in test mode only), and `window.nanoPage.body(new Uint8Array(0))` in the browser's
+  console takes the body away, so the game's own character must show again.
 - **The body is display only.** Never give a body a different collider, mass, jump or reach.
 - The toon material asks the engine for no light: the web target lights with one directional light only, and the sides
   away from it would be black. Give the component the turn of the game's sun (`SunTurn`).
