@@ -10,6 +10,8 @@ The money goes straight from the player's wallet to the creator's address. No se
 **What it is good for today:** a C++ project on Unreal Engine 5.9.0, built for the web on Windows. Epic calls the web
 target Experimental. A Blueprint-only project, another engine version and a build on macOS or Linux are not tested.
 
+**What went wrong while we built it, and each fix:** [`LEARNED.md`](LEARNED.md).
+
 ## How it fits together
 
 In a web build the game is a canvas inside a web page. The nano133 kit is JavaScript, and it runs in that page, over
