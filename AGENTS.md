@@ -72,11 +72,15 @@ npm run player -- --all   # a signed-in test player in the LOCAL database who ow
   all build it: the cook of a web build runs the editor's own program.
 - The first web build writes in the project: an Android section in `Config/DefaultEngine.ini` (the engine adds it; it
   holds a `SecurityToken` for a tool that a web game never uses), `Content/Collections`, `Content/Developers` and
-  `Build/Wasm`. Leave them, and tell the creator. A scan for secrets finds the `SecurityToken` line, and the public
+  `Build/Wasm`. It also writes `Packaged/Wasm-Debug`, a `Play_<game>.bat`, `play-<game>.sh`, `serve.py` and
+  `Wasm.lock` beside the package, and `Binaries` and `Intermediate` inside `Plugins/NanoPage`. It writes the whole of
+  `Config/DefaultEngine.ini` again with Windows line ends, so a compare shows every line changed. Leave them, and tell
+  the creator. A scan for secrets finds the `SecurityToken` line, and the public
   test numbers in `web/src/worker/warm.ts`: neither is a secret.
 - Run `npm run check` before a web build, not after: it needs no engine build, and it finds a wrong word in minutes.
-- **A web build's log stands still for 12 minutes or more near the end,** while the game links (`em++`, `wasm-opt`).
-  The build did not stop. Wait for `BUILD SUCCESSFUL` or `BUILD FAILED` in the log file.
+- **A web build's log stands still for 12 to 18 minutes,** from the editor's link to the end, while the game compiles
+  and links for the web (`em++`, `wasm-opt`). The build did not stop: the process list shows `em++`. Wait for
+  `BUILD SUCCESSFUL` or `BUILD FAILED` in the log file.
 - Emscripten must be 6.0.10 exactly. Never run `emsdk install latest`.
 - A file copied from a Mac with `tar` brings `._name` files, and the engine's build tool fails on them
   (`COPYFILE_DISABLE=1 tar --exclude '._*'`).
@@ -91,7 +95,8 @@ A creator's own game takes three folders of this repository: `Plugins/NanoPage`,
 - **What the game's project files need:** `NanoPage` in the `.uproject`, two times (`Plugins`, with `Enabled`, and the
   module's `AdditionalDependencies`), `NanoPage` in the module names of the game's `Build.cs`, and the line in
   `Config/DefaultGame.ini` that cooks `/NanoPage/Materials`. `ProceduralMeshComponent` is the plugin's own need and the
-  plugin names it: a game adds it only when its own C++ uses a procedural mesh.
+  plugin names it: a game adds it only when its own C++ uses a procedural mesh. (The starter's own `.uproject` has the
+  line: its game does not need it either.) The engine's `BasicShapeMaterial` is a lit material.
 - **The class that reads the page's line must tick in a pause** (`PrimaryActorTick.bTickEvenWhenPaused = true`, as in
   `RaftGameMode.cpp`). The game pauses while a sheet is open (`sheet=1`). A class that does not tick in a pause never
   hears `sheet=0`, and the game never starts again.
@@ -104,6 +109,7 @@ A creator's own game takes three folders of this repository: `Plugins/NanoPage`,
   line that the C++ tells, and for no other.
 - **The `round` line is the raft game's own** (`result`, `seconds`, `crates`). Write the game's own line and its own
   reader in `bridge.ts`, or take both out.
+  Keep `result=1` as "won": the page's `main.ts` reads it (the character waves).
 - **The names to set:** `web/README.md`, "Put it online". The database's id stays as it is until the game goes online.
 - **The character:** a game with its own character says `character: "own"` in `web/src/shared/game.ts`. The web target
   lights with one directional light, so a lit material is dark on the sides away from the sun. Look at the game's

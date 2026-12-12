@@ -98,6 +98,12 @@ a rule: every player can type it.
   (`n133s-...`): read them from the page, they are not this folder's.
 - The game holds the pointer while a player looks around. To turn the camera, click the canvas once, then send
   `mousemove` events with `movementX` to it.
+- A headless browser can refuse the pointer lock (the engine's page then marks the canvas `ue-lock-refused`), and the
+  game takes no mouse look. The keys work all the same. A test script can answer `requestPointerLock` itself: say so
+  in the report.
+- On a computer where nobody is signed in at the screen, a screenshot can leave the WebGPU canvas white. Then copy a
+  finished frame of the canvas in the page (wrap `getCurrentTexture` and `queue.submit` before the game starts), or
+  ask a person to look.
 - `#record=2359296,1642` at the end of the address shows a Nanoterra player's own character (test mode only), and
   `window.nanoPage.body(new Uint8Array(0))` takes the body away.
 
@@ -105,7 +111,23 @@ a rule: every player can type it.
 
 The Shop key opens the looks, each with its price. Buy on a look shows that look's offer, with a second Buy key. The
 second Buy makes the order and shows the pay screen: in test mode it says "TEST MODE: DO NOT PAY" and has no address.
-A player who is not signed in gets the sign-in choices first.
+A player who is not signed in sees the offer after the first Buy, and the sign-in choices after the second. The
+stamp's words are on two lines in the page's text ("TEST MODE:", then "DO NOT PAY"). The key at the top right shows
+the signed-in player's own address: the pay screen itself has none. The local server reads the XNO price from the
+internet (CoinGecko) for a test order: it sends nothing else out of this computer.
+
+### Keep the server running
+
+`npm run dev` ends with the command window, or with the helper's own command, that started it. To keep it running
+on Windows, start it as a process of its own (PowerShell):
+
+```powershell
+Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = 'cmd.exe /c "cd /d C:\path\to\game\web && npm run dev > dev-server.log 2>&1"' }
+```
+
+It prints the process id. To stop the server: `taskkill /PID <that id> /T /F` (`/T` also stops npm, wrangler and
+workerd, which it started). It listens on `127.0.0.1` only. A lab run proved this way: the server still answered
+after the helper's own program ended.
 
 ## Put it online
 
