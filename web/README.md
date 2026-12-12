@@ -146,7 +146,9 @@ on this computer, start it again after the check (`npm run up`): the check write
 that ran through that can answer 404 for the admin's files. The game's `.gitignore` keeps the build folders and the
 secret files out of the history: use it as it is. Three things look like a secret and are not: the `SecurityToken`
 line that the engine writes in `Config/DefaultEngine.ini`, the public test numbers in `src/worker/warm.ts`, and the
-keys and tokens that the tests make new at each run.
+keys and tokens that the tests make new at each run. `npm install` can print a count of vulnerabilities (with
+`npm audit fix --force`) and a warning about install scripts: do not run the audit fix, which changes the packages.
+Go on to the check.
 
 Once:
 
@@ -157,13 +159,20 @@ npx wrangler r2 bucket create <your-game>-game
 npx wrangler d1 create <your-game>
 ```
 
-`whoami` prints the account's email address and its id: keep both out of a file and out of a chat. When nobody is
+`whoami` prints the account's email address and its id: keep both out of a file and out of a chat. It also prints the
+path of the file that holds the sign-in: do not open that file. Other commands print the id too (a failed deploy has
+it in an address and in a link), so mask an email address and a 32-digit id before a command's output goes into a
+file. When nobody is
 signed in, `whoami` still ends with exit code 0: read its words ("You are not authenticated"). Wrangler then offers
 `wrangler deploy --temporary`, which puts a Worker in a temporary account that is not yours. **Never use
 `--temporary`:** the game belongs in your own account. `wrangler login` needs one click in a browser on this
-computer. With nobody there to click, stop: nothing is online, and the check and the history are done. After each
+computer, and it waits 2 minutes for that click: if it ends with "Timed out waiting for authorization code", run it
+one more time. With nobody there to click, stop: nothing is online, and the check and the history are done. After each
 `create`, wrangler asks "Would you like Wrangler to add it on your behalf?". Say no: `wrangler.jsonc` has the bucket
-and the database already, and a yes adds a second, wrong one. Copy only the database's id into the file.
+and the database already, and a yes adds a second, wrong one. Copy only the database's id into the file. In a shell
+with no keyboard (an AI helper's), wrangler answers its questions itself, and says so ("Using fallback value in
+non-interactive context"): no for each `create`, and yes for the tables question of the first deploy. Read each answer
+in the output, and check after each `create` that `wrangler.jsonc` has no new lines.
 
 Then put your own names in three places: `name`, the bucket's name and the database's name and id in `wrangler.jsonc`;
 `BUCKET` in `scripts/put-game.mjs`; the game's words in `src/shared/game.ts` (its name, one line, the creator's name).
@@ -183,23 +192,29 @@ npm run game -- --remote --build b1     # the packaged build into the bucket on 
 npm run deploy                          # the web side's build, new database tables, the Worker
 ```
 
-`npm run game -- --remote` prints nothing until its last line, which starts with `build`: about 90 seconds for 214 MB
-on a fast line. The first `npm run deploy` asks if it may apply the database's tables ("About to apply 4
+After npm's own two lines, `npm run game -- --remote` prints nothing until its last line, which starts with `build`:
+about 90 seconds for 214 MB on a fast line. It writes `.wrangler/put-game-remote-<build>.json`, the list of the keys
+that it put in the bucket. That file is on this computer only (git ignores `.wrangler`), and taking the game offline
+needs it: keep it. The first `npm run deploy` asks if it may apply the database's tables ("About to apply 4
 migration(s)"): yes. For some minutes after an upload, `wrangler r2 bucket info` can still say `object_count: 0`: the
-bucket's counters are late, and the files are there.
+bucket's counters are late, and the files are there. After `wrangler.jsonc` changed (the database's id, the build's
+name), run the check one more time before you save the file in the history.
 
 A change to the web side alone needs only `npm run deploy`: no engine build and no upload.
 
 The game works on the free `workers.dev` address. The Workers Free plan gives an account 5 timed jobs (cron triggers).
-With none left, the deploy says so after it deployed the Worker: it ends with a red `ERROR` (code 10072) and exit
-code 1, and the game is online all the same. Write `"crons": []` in `wrangler.jsonc` (and correct the comment above
-it), deploy again, and use "Check payments" in the admin's Sales tab.
+With none left, the deploy says so after it deployed the Worker: a red `ERROR` (code 10072) near its end, then one
+line about a log file, and exit code 1. The game is online all the same. Write `"crons": []` in `wrangler.jsonc` (and
+correct the comment above it), deploy again, and use "Check payments" in the admin's Sales tab.
 
 To check the live game: `/api/config` must say `"testMode": true` and the page must show the red "Test mode" mark
 until the creator turns test mode off. The pay screen opens only for a signed-in player, and `npm run player` makes a
 player on this computer only: on the live address a person signs in with a wallet. There the session cookie's name is
 `__Host-session`, not `session`. On the pay screen the words "TEST MODE:" and "DO NOT PAY" are on two lines. A new
-browser takes about 60 MB from the network for the first load of a game of the starter's size.
+browser takes about 60 MB from the network for the first load of a game of the starter's size. A browser's own list
+of loaded files shows much less, because the page's service worker loads the big files. To get the number with no
+download of the game: the live `/wasm-cache.json` lists the files that a browser keeps; add each entry's `br` (the
+size of its packed copy), or its `size` when `br` is 0.
 
 To take a game offline, delete three things: the Worker (`npx wrangler delete`), the bucket (empty it first:
 `npx wrangler r2 object delete <bucket>/<key> --remote` for each key in `.wrangler/put-game-remote-<build>.json`, then

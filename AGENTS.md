@@ -263,3 +263,12 @@ the deploy) and before `TEST_MODE` goes off. Do not copy a newer file of this st
   `web/test` and `web/scripts/test-player.mjs` make new at each run. Read each hit. A real secret is a value that
   opens an account or a wallet.
 - **A missing program** (`gh` for the GitHub copy): ask the creator before you install it.
+- **A game's own `web/README.md` can be an older copy** of this starter's. For "Put it online", read this starter's
+  newest one too. Read it on the web, or clone the starter into a temporary folder outside the game: never into the
+  game's folder.
+- **The admin's key for a late payment** is "Check payments", in the Sales tab (kit 0.21.0 and later). A game on an
+  older kit shows "Check payments now", and so does the online prompt's text. Say the name that the game's own admin
+  shows.
+- **In a shell with no keyboard, wrangler answers its own questions** (no for each `create`, yes for the tables).
+  Read each answer in the output. Mask an email address and a 32-digit id in every output that you keep: a failed
+  deploy prints the account's id too.
