@@ -221,8 +221,8 @@ pose each frame; the component draws them and tells the page how the actor moves
 - **The hat words are a closed list of the kit: `cap`, `beanie`, `crown`, `tophat`.** `looks.json` takes no other word
   (`checkLooks` of `@nano133/nanoterra/looks` refuses it), and a game cannot add one. The game's C++ decides what shape
   each word builds (`RaftCharacter.cpp`), so a "wizard hat" can be the shape that this game builds for `tophat`. A new
-  shape needs a new engine build. A new colour or price does not. The admin's Shelf draws the kit's own flat hat.
-- The admin's Shelf never writes: "Copy for my AI" gives a text, and the change to `looks.json` is yours to make.
+  shape needs a new engine build. A new colour or price does not. The admin's Looks tab draws the kit's own flat hat.
+- The admin's Looks tab never writes: "Copy for my AI" gives a text, and the change to `looks.json` is yours to make.
 
 ## Never change (ask the creator first, and say why it is a risk)
 

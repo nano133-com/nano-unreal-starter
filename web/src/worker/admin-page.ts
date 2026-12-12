@@ -27,10 +27,6 @@ export const ADMIN_HTML = `<!doctype html>
   </head>
   <body class="admin-page">
     <main id="admin" class="admin">
-      <header class="admin-head">
-        <h1>${NAME} · Admin</h1>
-        <a class="admin-back" href="/">Back to the game</a>
-      </header>
       <div id="admin-panel"></div>
     </main>
     <script type="module" src="/admin/admin.js"></script>

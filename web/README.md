@@ -193,7 +193,7 @@ A change to the web side alone needs only `npm run deploy`: no engine build and 
 The game works on the free `workers.dev` address. The Workers Free plan gives an account 5 timed jobs (cron triggers).
 With none left, the deploy says so after it deployed the Worker: it ends with a red `ERROR` (code 10072) and exit
 code 1, and the game is online all the same. Write `"crons": []` in `wrangler.jsonc` (and correct the comment above
-it), deploy again, and use the admin's "Check payments now" key.
+it), deploy again, and use "Check payments" in the admin's Sales tab.
 
 To check the live game: `/api/config` must say `"testMode": true` and the page must show the red "Test mode" mark
 until the creator turns test mode off. The pay screen opens only for a signed-in player, and `npm run player` makes a
@@ -229,33 +229,35 @@ A look changes how the character looks, and nothing else.
 
 ## The admin (`/admin`)
 
-A private page for the owner: the sales, the looks (the Shelf), the orders, the players and the settings. It is the
+A private page for the owner: the money, the looks, the sales, the players and the settings. It is the
 kit's admin, used as it is. Only the wallet of `RECEIVE_ADDRESS` opens it (Berry Wallet or Nautilus), for one day. It
 works on the live address only: a wallet app on a phone cannot reach `localhost`.
 
 - The Worker answers `/admin` itself, with a policy that allows this site's own files, the kit's person check
   (Cloudflare Turnstile, named in the policy when it is off too) and nothing that the engine's page needs. The engine's
   page and its policy are not changed by it.
-- The Shelf shows the kit's flat picture of each look. The engine draws the game's character, so this page cannot.
-- The Shelf never changes the game. "Copy for my AI" gives a text for an AI helper, which changes `looks.json`.
-- The Game card has five switches: the character (`nanoterra` or `own`), Sign in from Nanoterra (`exchange`, `ticket`
-  or `none`), the friends list (`nanoterra`, `own` or `off`), the Nanoterra emotes and free play (`on` or `off`). The kit's
-  `dist/admin/switches.d.ts` has the words. Four of them start from `gameDefaults` in `src/worker/admin.ts`, and free
-  play starts as `on`. The starter's words are right for a game that copied this folder. A test reads `gameDefaults`
-  itself, so a game with another word changes that one line and no test.
-- **A press on the Game card is saved, and it changes nothing.** No route of this starter reads the switches. The card's
-  own text says that two of them are part of the listing file; in this starter the listing file's words are fixed in
+- The Looks tab shows the kit's flat picture of each look. The engine draws the game's character, so this page cannot.
+- The Looks tab never changes the game. "Copy for my AI" in its Draft bar gives a text for an AI helper, which changes
+  `looks.json`.
+- Game switches (Settings, "Set once") has five switches: the character (`nanoterra` or `own`), Sign in from
+  Nanoterra (`exchange`, `ticket` or `none`), the friends list (`nanoterra`, `own` or `off`), the Nanoterra emotes and
+  free play (`on` or `off`). The kit's `dist/admin/switches.d.ts` has the words. Four of them start from
+  `gameDefaults` in `src/worker/admin.ts`, and free play starts as `on`. The starter's words are right for a game that
+  copied this folder. A test reads `gameDefaults` itself, so a game with another word changes that one line and no
+  test.
+- **A press in Game switches is saved, and it changes nothing.** No route of this starter reads the switches. Their
+  own words say that two of them are part of the listing file; in this starter the listing file's words are fixed in
   `src/worker/index.ts` (`listing`). Tell the owner so.
 
 The five tabs, for a helper who cannot sign in on this computer:
 
 | Tab | What it holds |
 |---|---|
-| Overview | The sales, the game's status and its warnings, and the card "Unmatched payments" |
-| Cosmetics | The Shelf: each look with its name, its price and its colour |
-| Orders | Each order, and the key "Check payments now" |
-| Players | The looks that each player owns |
-| Settings | The Maintenance card, the Game card, the list of the admin's sign-ins, and the game's facts |
+| Home | The setup steps (each "Done" or with "How to fix") until the game can sell; then the money, one To do, the latest sales and the best sellers |
+| Looks | Each look as a tile with its name, its price and its colour, a sheet to change it, and the Draft bar. No Rounds: this game sells no rounds |
+| Sales | "Send back" (each with "I sent it"), each sale, the key "Check payments", and "Payment with no sale" |
+| Players | The looks that each player owns, with a search, filters and Copy |
+| Settings | "Sometimes": the admin's sign-ins and Theme. "Set once": Game switches and Game details (the address, the nodes, the price) |
 
 Good to know on this computer:
 

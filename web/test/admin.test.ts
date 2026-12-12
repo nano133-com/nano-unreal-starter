@@ -349,7 +349,7 @@ describe("what only this game's wiring decides", () => {
     expect((await visitor().call(live(), "/api/signin/start", { body: { way: "nanchat" } })).status).toBe(200);
     // The owner's passkeys are off: their routes are no routes.
     for (const path of ["/api/admin-signin/passkey", "/api/admin-signin/passkeys", "/api/admin-signin/passkey/link"]) expect((await visitor().call(live(), path, { body: {} })).status, path).toBe(404);
-    expect(adminHandler(live(), Date.now(), "203.0.113.1").routes.map((r) => `${r.method} ${r.path}`)).toEqual(["GET /api/admin/summary", "GET /api/admin/game", "POST /api/admin/game", "POST /api/admin/check", "POST /api/admin/unmatched", "POST /api/admin/signout-all"]);
+    expect(adminHandler(live(), Date.now(), "203.0.113.1").routes.map((r) => `${r.method} ${r.path}`)).toEqual(["GET /api/admin/summary", "GET /api/admin/game", "POST /api/admin/game", "POST /api/admin/check", "POST /api/admin/unmatched", "POST /api/admin/signout-all", "POST /api/admin/sendback"]);
     const summary = (await (await signedInWith(live(), "nautilus", owner, "admin", visitor())).call(live(), "/api/admin/summary")).body;
     expect(summary.plays ?? []).toEqual([]);
   });
