@@ -72,7 +72,8 @@ npm run player -- --all   # a signed-in test player in the LOCAL database who ow
   all build it: the cook of a web build runs the editor's own program.
 - The first web build writes in the project: an Android section in `Config/DefaultEngine.ini` (the engine adds it; it
   holds a `SecurityToken` for a tool that a web game never uses), `Content/Collections`, `Content/Developers` and
-  `Build/Wasm`. Leave them, and tell the creator.
+  `Build/Wasm`. Leave them, and tell the creator. A scan for secrets finds the `SecurityToken` line, and the public
+  test numbers in `web/src/worker/warm.ts`: neither is a secret.
 - Run `npm run check` before a web build, not after: it needs no engine build, and it finds a wrong word in minutes.
 - **A web build's log stands still for 12 minutes or more near the end,** while the game links (`em++`, `wasm-opt`).
   The build did not stop. Wait for `BUILD SUCCESSFUL` or `BUILD FAILED` in the log file.
@@ -210,4 +211,5 @@ pose each frame; the component draws them and tells the page how the actor moves
 
 `web/README.md`, "Put it online". In short: the engine's package goes into the bucket under a build name
 (`npm run game -- --remote --build <name>`), `GAME_BUILD` names the build that players get, and `npm run deploy` puts
-the Worker and new tables online. Ask the creator before the first deploy and before `TEST_MODE` goes off.
+the Worker and new tables online. Ask the creator before the game goes online the first time (one yes covers the bucket, the database, the upload and
+the deploy) and before `TEST_MODE` goes off. Do not copy a newer file of this starter over a game's own file for it.

@@ -112,10 +112,15 @@ A player who is not signed in gets the sign-in choices first.
 Once:
 
 ```sh
-npx wrangler login
+npx wrangler whoami                     # is this computer connected to a Cloudflare account already?
+npx wrangler login                      # only if it is not: it opens Cloudflare's page in a browser
 npx wrangler r2 bucket create <your-game>-game
 npx wrangler d1 create <your-game>
 ```
+
+`whoami` prints the account's email address and its id: keep both out of a file and out of a chat. After each
+`create`, wrangler asks "Would you like Wrangler to add it on your behalf?". Say no: `wrangler.jsonc` has the bucket
+and the database already, and a yes adds a second, wrong one. Copy only the database's id into the file.
 
 Then put your own names in three places: `name`, the bucket's name and the database's name and id in `wrangler.jsonc`;
 `BUCKET` in `scripts/put-game.mjs`; the game's words in `src/shared/game.ts` (its name, one line, the creator's name).
@@ -135,11 +140,28 @@ npm run game -- --remote --build b1     # the packaged build into the bucket on 
 npm run deploy                          # the web side's build, new database tables, the Worker
 ```
 
+`npm run game -- --remote` prints nothing until its last line, which starts with `build`: about 90 seconds for 214 MB
+on a fast line. The first `npm run deploy` asks if it may apply the database's tables ("About to apply 4
+migration(s)"): yes. For some minutes after an upload, `wrangler r2 bucket info` can still say `object_count: 0`: the
+bucket's counters are late, and the files are there.
+
 A change to the web side alone needs only `npm run deploy`: no engine build and no upload.
 
 The game works on the free `workers.dev` address. The Workers Free plan gives an account 5 timed jobs (cron triggers).
-With none left, the deploy says so after it deployed the Worker: write `"crons": []` in `wrangler.jsonc`, and use the
-admin's "Check payments now" key.
+With none left, the deploy says so after it deployed the Worker: it ends with a red `ERROR` (code 10072) and exit
+code 1, and the game is online all the same. Write `"crons": []` in `wrangler.jsonc` (and correct the comment above
+it), deploy again, and use the admin's "Check payments now" key.
+
+To check the live game: `/api/config` must say `"testMode": true` and the page must show the red "Test mode" mark
+until the creator turns test mode off. The pay screen opens only for a signed-in player, and `npm run player` makes a
+player on this computer only: on the live address a person signs in with a wallet. There the session cookie's name is
+`__Host-session`, not `session`. On the pay screen the words "TEST MODE:" and "DO NOT PAY" are on two lines. A new
+browser takes about 60 MB from the network for the first load of a game of the starter's size.
+
+To take a game offline, delete three things: the Worker (`npx wrangler delete`), the bucket (empty it first:
+`npx wrangler r2 object delete <bucket>/<key> --remote` for each key in `.wrangler/put-game-remote-<build>.json`, then
+`npx wrangler r2 bucket delete <bucket>`) and the database (`npx wrangler d1 delete <name>`). Cloudflare's page
+deletes the Worker alone: the bucket and the database stay until they are deleted too.
 
 ## Sell for real
 

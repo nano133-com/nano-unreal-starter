@@ -117,8 +117,9 @@ npm run dev      # http://localhost:8787 (the server prints it as http://127.0.0
 npm run player -- --all   # optional: a signed-in test player on this computer, to see a look on the character
 ```
 
-`npm install` prints two notes that need no action: that two packages have install scripts (esbuild and workerd, the
-tools of the local server), and a count of known faults in build tools. Do not run `npm audit fix`: it changes the
+`npm install` prints two notes that need no action: that two or three packages have install scripts (esbuild and
+workerd, the tools of the local server, and on a Mac fsevents; a newer npm says "not yet covered by allowScripts"),
+and a count of known faults in build tools. Do not run `npm audit fix`: it changes the
 versions that the tests ran with.
 
 `web/README.md` says how the web side works, and how the game goes online.
