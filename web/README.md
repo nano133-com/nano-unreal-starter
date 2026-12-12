@@ -141,6 +141,13 @@ output goes to a file (`git pull`, vite's `[EVAL]` warning). That is not a failu
 
 ## Put it online
 
+Before the first time: run the check (`npm run check`), and save the game in a git history. If the game's server runs
+on this computer, start it again after the check (`npm run up`): the check writes `dist/client` again, and a server
+that ran through that can answer 404 for the admin's files. The game's `.gitignore` keeps the build folders and the
+secret files out of the history: use it as it is. Three things look like a secret and are not: the `SecurityToken`
+line that the engine writes in `Config/DefaultEngine.ini`, the public test numbers in `src/worker/warm.ts`, and the
+keys and tokens that the tests make new at each run.
+
 Once:
 
 ```sh
@@ -150,7 +157,11 @@ npx wrangler r2 bucket create <your-game>-game
 npx wrangler d1 create <your-game>
 ```
 
-`whoami` prints the account's email address and its id: keep both out of a file and out of a chat. After each
+`whoami` prints the account's email address and its id: keep both out of a file and out of a chat. When nobody is
+signed in, `whoami` still ends with exit code 0: read its words ("You are not authenticated"). Wrangler then offers
+`wrangler deploy --temporary`, which puts a Worker in a temporary account that is not yours. **Never use
+`--temporary`:** the game belongs in your own account. `wrangler login` needs one click in a browser on this
+computer. With nobody there to click, stop: nothing is online, and the check and the history are done. After each
 `create`, wrangler asks "Would you like Wrangler to add it on your behalf?". Say no: `wrangler.jsonc` has the bucket
 and the database already, and a yes adds a second, wrong one. Copy only the database's id into the file.
 

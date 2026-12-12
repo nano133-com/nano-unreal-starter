@@ -250,3 +250,16 @@ pose each frame; the component draws them and tells the page how the actor moves
 (`npm run game -- --remote --build <name>`), `GAME_BUILD` names the build that players get, and `npm run deploy` puts
 the Worker and new tables online. Ask the creator before the game goes online the first time (one yes covers the bucket, the database, the upload and
 the deploy) and before `TEST_MODE` goes off. Do not copy a newer file of this starter over a game's own file for it.
+
+- **The game goes into the creator's own Cloudflare account, never another.** When nobody is signed in,
+  `npx wrangler whoami` ends with exit code 0 and says "You are not authenticated", and wrangler offers
+  `deploy --temporary` (a temporary account). Never use it. If the creator cannot press Allow in a browser now, stop
+  there, say what is ready, and say that nothing is online.
+- **The git history's name and email.** If git has none and the creator does not know what to give, write a name with
+  no person in it (`<Game> owner`) and a made-up address that ends in `.invalid`, for this game only
+  (`git config` with no `--global`). Tell the creator.
+- **Use the game's `.gitignore` as it is.** Add only what is missing for the build folders and the secret files.
+- **A search for secrets finds many lines that are none:** names of settings, comments, and the keys and tokens that
+  `web/test` and `web/scripts/test-player.mjs` make new at each run. Read each hit. A real secret is a value that
+  opens an account or a wallet.
+- **A missing program** (`gh` for the GitHub copy): ask the creator before you install it.
