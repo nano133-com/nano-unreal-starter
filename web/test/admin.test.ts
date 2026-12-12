@@ -9,9 +9,8 @@
 import { SETTING_KEYS } from "@nano133/nanoterra/admin";
 import { adminConformance, adminSigninConformance, adminStoreConformance, type ConformanceHost, type SigninHost, type StoreHarness, type Who } from "@nano133/nanoterra/admin/conformance";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { GAME } from "../src/shared/game";
 import { LOOKS } from "../src/shared/looks";
-import { adminHandler, gameStore } from "../src/worker/admin";
+import { adminHandler, gameDefaults, gameStore } from "../src/worker/admin";
 import { EXAMPLE_ADDRESS, type Env } from "../src/worker/env";
 import worker from "../src/worker/index";
 import { Browser, createSession, makeDb, ORIGIN, testAccount } from "./helpers";
@@ -274,9 +273,10 @@ describe("what only this game's wiring decides", () => {
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ address: owner.address, testMode: false, turnstile: false, counts: { open: 0, paid: 0, expired: 0, paid_late: 0 } });
     expect(r.body.warnings.join(" ")).toMatch(/Turnstile is OFF/);
-    // The Game card starts from the game's own four words (it has no friends list and no Nanoterra emotes); the kit's default holds for free play.
+    // The Game card starts from the game's own four words (gameDefaults in src/worker/admin.ts: the starter has no friends list
+    // and no Nanoterra emotes); the kit's default holds for free play.
     const game = await admin.call(live(), "/api/admin/game");
-    expect(game.body).toMatchObject({ character: GAME.character, signin: "exchange", friends: "off", emotes: "off", freePlay: "on" });
+    expect(game.body).toMatchObject({ ...gameDefaults, freePlay: "on" });
     // That sign-in is on the Sign-ins list, with no address in it.
     expect(JSON.stringify(r.body.logins)).not.toContain("nano_");
     expect(r.body.logins).toHaveLength(1);

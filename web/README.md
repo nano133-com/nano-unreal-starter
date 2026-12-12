@@ -117,7 +117,8 @@ Then put your own names in three places: `name`, the bucket's name and the datab
 The two pictures of the listing (`public/art/wide.jpg`, 1600 x 900, and `tall.jpg`, 900 x 1600) are the starter's own
 game: make your game's own before you send the game to Nanoterra.
 The names can be set before the game goes online. The database's id cannot: `wrangler d1 create` prints it, so leave
-the zeros until then. The `name` in `package.json` shows nowhere: change it or leave it.
+the zeros until then (zeros there mean: this game is not online yet). The `name` in `package.json` shows only in
+npm's own output: change it or leave it.
 
 For each new engine build:
 
@@ -160,12 +161,42 @@ A private page for the owner: the sales, the looks (the Shelf), the orders, the 
 kit's admin, used as it is. Only the wallet of `RECEIVE_ADDRESS` opens it (Berry Wallet or Nautilus), for one day. It
 works on the live address only: a wallet app on a phone cannot reach `localhost`.
 
-- The Worker answers `/admin` itself, with a policy that allows this site's own files and nothing that the engine's
-  page needs. The engine's page and its policy are not changed by it.
+- The Worker answers `/admin` itself, with a policy that allows this site's own files, the kit's person check
+  (Cloudflare Turnstile, named in the policy when it is off too) and nothing that the engine's page needs. The engine's
+  page and its policy are not changed by it.
 - The Shelf shows the kit's flat picture of each look. The engine draws the game's character, so this page cannot.
 - The Shelf never changes the game. "Copy for my AI" gives a text for an AI helper, which changes `looks.json`.
-- The Game card's five switches are saved, and no route of this starter reads them. They start from `gameDefaults` in
-  `src/worker/admin.ts`: say there what your game does.
+- The Game card has five switches: the character (`nanoterra` or `own`), Sign in from Nanoterra (`exchange`, `ticket`
+  or `none`), the friends list (`nanoterra`, `own` or `off`), the Nanoterra emotes and free play (`on` or `off`). The kit's
+  `dist/admin/switches.d.ts` has the words. Four of them start from `gameDefaults` in `src/worker/admin.ts`, and free
+  play starts as `on`. The starter's words are right for a game that copied this folder. A test reads `gameDefaults`
+  itself, so a game with another word changes that one line and no test.
+- **A press on the Game card is saved, and it changes nothing.** No route of this starter reads the switches. The card's
+  own text says that two of them are part of the listing file; in this starter the listing file's words are fixed in
+  `src/worker/index.ts` (`listing`). Tell the owner so.
+
+The five tabs, for a helper who cannot sign in on this computer:
+
+| Tab | What it holds |
+|---|---|
+| Overview | The sales, the game's status and its warnings, and the card "Unmatched payments" |
+| Cosmetics | The Shelf: each look with its name, its price and its colour |
+| Orders | Each order, and the key "Check payments now" |
+| Players | The looks that each player owns |
+| Settings | The Maintenance card, the Game card, the list of the admin's sign-ins, and the game's facts |
+
+Good to know on this computer:
+
+- Only the sign-in screen shows. A wallet app on a phone cannot reach `localhost`, and the starter has no test login
+  for the admin, on purpose (`npm run player` makes a player, never an admin).
+- A clean load of `/admin` prints two errors in the browser's console: 401 for `/api/admin/summary` (the guard at
+  work) and 404 for `/favicon.ico`. Neither is a fault.
+- The timed job (`crons`) does not run under `npm run dev`. It runs online.
+- Passkeys are off. The kit's SQL file makes two passkey tables all the same, and the admin's build holds a small
+  passkey file that the page does not load. Both are the kit's. Leave them.
+- Both builds print an `[EVAL]` warning for `nanocurrency-web`. It is that package's own, and it did no harm.
+- If the game's page does not answer, the bucket on this computer can be empty: `npm run game` fills it from
+  `../Packaged/Wasm` in about a minute, with no engine build.
 
 ## The tests
 
