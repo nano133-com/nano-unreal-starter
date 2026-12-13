@@ -44,7 +44,7 @@ export function contentSecurityPolicy(nonce: string | null): string {
 /**
  * The policy of the admin's page (/admin). It is not the engine's page: no inline block, no blob, no WebAssembly and no Worker. The kit's panel and its
  * sign-in need only this site's own script and stylesheet, and calls to this site; Turnstile comes with the shop's list, as on the game's page. The
- * Shelf's pictures are drawn in the page (the kit's flat pictures), so no picture comes from a `data:` address.
+ * Looks tab's pictures are drawn in the page (the kit's flat pictures), so no picture comes from a `data:` address.
  */
 export function adminContentSecurityPolicy(): string {
   const page = [

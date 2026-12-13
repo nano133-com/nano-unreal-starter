@@ -39,11 +39,11 @@ export function adminSigninOf(env: Env, now = Date.now()): AdminSignin {
 }
 
 /**
- * What the Game card's switches are until /admin sets them. This game has no settings file, so these words say what the game does: the player's
+ * What the admin's Game switches (Settings, "Set once"; the Game card before the kit's 0.21.0) are until /admin sets them. This game has no settings file, so these words say what the game does: the player's
  * body is the word of src/shared/game.ts (`character`), a Nanoterra player signs in by the code exchange, and the game has no friends list and no Nanoterra emotes (the
  * kit's own defaults for those two are "nanoterra" and "on", which would not be true here). Free play is left out: the kit's default ("on") is true.
  *
- * The game reads none of the five yet: a press on the Game card is kept in the database and changes nothing for a player.
+ * The game reads none of the five yet: a press in Game switches is kept in the database and changes nothing for a player.
  */
 export const gameDefaults = { character: GAME.character, signin: "exchange", friends: "off", emotes: "off" } as const;
 
@@ -77,9 +77,9 @@ export function adminHandler(env: Env, now: number, ip: string): AdminHandler {
     session: (req, at) => adminSigninOf(env, now).session(req, at),
     status: (_at, s) => adminStatus(env, s),
     lookName: (id) => LOOKS.find((l) => l.id === id)?.name,
-    // "Check payments now": the shop's own scan, for the owner who does not want to wait for the timed job (every 10 minutes: wrangler.jsonc).
+    // "Check payments" in the Sales tab ("Check payments now" before the kit's 0.21.0): the shop's own scan, for the owner who does not want to wait for the timed job (every 10 minutes: wrangler.jsonc).
     check: (at) => shopOf(env, now).scan(at),
-    // "Unmatched payments": the receives on the address that no order recorded (one history call on the nodes). It shows a payment that came
+    // "Payment with no sale" in the Sales tab ("Unmatched payments" before the kit's 0.21.0): the receives on the address that no order recorded (one history call on the nodes). It shows a payment that came
     // after its order ended.
     unmatched: (at, since) => shopOf(env, now).unmatched(at, since),
     limit: (key, limit, windowMs, at) => memoryLimit(`${key}|${ip}`, limit, windowMs, at),

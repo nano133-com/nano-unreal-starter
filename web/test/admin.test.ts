@@ -273,7 +273,7 @@ describe("what only this game's wiring decides", () => {
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ address: owner.address, testMode: false, turnstile: false, counts: { open: 0, paid: 0, expired: 0, paid_late: 0 } });
     expect(r.body.warnings.join(" ")).toMatch(/Turnstile is OFF/);
-    // The Game card starts from the game's own four words (gameDefaults in src/worker/admin.ts: the starter has no friends list
+    // Game switches start from the game's own four words (gameDefaults in src/worker/admin.ts: the starter has no friends list
     // and no Nanoterra emotes); the kit's default holds for free play.
     const game = await admin.call(live(), "/api/admin/game");
     expect(game.body).toMatchObject({ ...gameDefaults, freePlay: "on" });
@@ -313,7 +313,7 @@ describe("what only this game's wiring decides", () => {
     expect(r.body.warnings.join(" ")).toMatch(/1 payment came late\. Send it back by hand from your wallet/);
   });
 
-  it('"Check payments now" is the shop\'s own scan: with no order waiting it asks no node', async () => {
+  it('"Check payments" is the shop\'s own scan: with no order waiting it asks no node', async () => {
     const r = await (await ownerIn()).call(live(), "/api/admin/check", { body: {} });
     expect(r.status).toBe(200);
     expect(r.body.scan).toBeDefined();
@@ -354,7 +354,7 @@ describe("what only this game's wiring decides", () => {
     expect(summary.plays ?? []).toEqual([]);
   });
 
-  it("a press on the Game card is kept and changes no order, no owned look and no price", async () => {
+  it("a press in Game switches is kept and changes no order, no owned look and no price", async () => {
     const admin = await ownerIn();
     const before = JSON.stringify((await db.prepare("SELECT * FROM meta WHERE key = 'rate'").all()).results);
     const press = await admin.call(live(), "/api/admin/game", { body: { friends: "own" } });

@@ -50,9 +50,9 @@ npm run down        # stops it
 npm run check       # the type checks, the tests and the build: run it before every commit (1 to 3 minutes)
 ```
 
-The server prints its address as `http://127.0.0.1:8787`. On Windows it listens on that address only (IPv4), so a
-program that forwards a port to it must name `127.0.0.1`, not `localhost`. In a browser on the same computer both
-addresses open the game.
+The server prints its address as `http://127.0.0.1:8787` on Windows and as `http://localhost:8787` on a Mac. On
+Windows it listens on `127.0.0.1` only (IPv4), so a program that forwards a port to it must name `127.0.0.1`, not
+`localhost`. In a browser on the same computer both addresses open the game.
 
 `npm run up` runs `npm run dev` (the build of the shop and the admin, the local database's tables, the Worker) as a
 process of its own: it still runs after the command window, or the AI helper, that started it ends. It stops this

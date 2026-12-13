@@ -109,7 +109,7 @@ export async function handleApi(req: Request, env: Env, now = Date.now()): Promi
     });
   }
 
-  // The admin: the kit's handler (the guard first, then the summary, the Game card and the payment check). It answers EVERY path under /api/admin,
+  // The admin: the kit's handler (the guard first, then the summary, the Game switches and the payment check). It answers EVERY path under /api/admin,
   // so a visitor who is not the owner learns nothing about the routes.
   const admin = await adminHandler(env, now, ip).handle(req);
   if (admin) return admin;

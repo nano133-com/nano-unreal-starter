@@ -267,8 +267,14 @@ the deploy) and before `TEST_MODE` goes off. Do not copy a newer file of this st
   newest one too. Read it on the web, or clone the starter into a temporary folder outside the game: never into the
   game's folder.
 - **The admin's key for a late payment** is "Check payments", in the Sales tab (kit 0.21.0 and later). A game on an
-  older kit shows "Check payments now", and so does the online prompt's text. Say the name that the game's own admin
-  shows.
+  older kit shows "Check payments now", under Orders. Say the name that the game's own admin shows.
+- **A game that updates its kit to 0.21** (the admin prompt does it): `npm install @nano133/nanoterra@^0.21.0` gives
+  the newest 0.21, which can be newer than this starter's. That is right. The CHANGELOG's list "What a game must
+  change" starts with "update and deploy": a game that is not online does not deploy. To see if the game changed one
+  of the admin's four files, compare it with this starter's file from the commit before "The kit's 0.21.0"
+  (`git log --oneline -- web/src/client/admin.ts`). The game's own `web/README.md` and the comment above `crons` in
+  its `wrangler.jsonc` keep the old names (Overview, Cosmetics, the Shelf, Orders, "Check payments now") until someone
+  copies this starter's newer text: name that to the creator as an extra.
 - **In a shell with no keyboard, wrangler answers its own questions** (no for each `create`, yes for the tables).
   Read each answer in the output. Mask an email address and a 32-digit id in every output that you keep: a failed
   deploy prints the account's id too.
