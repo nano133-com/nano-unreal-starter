@@ -37,6 +37,8 @@ export function listing(env: Env, req: Request) {
     // The game is free to play, and it sells no round: only looks.
     freePlay: true,
     paidRounds: false,
+    // Where this game's admin page is, on its own site: Nanoterra's Launch my game opens it from the owner's Admin key (kit 0.21.3). No listing shows it.
+    admin: "/admin",
   };
 }
 
