@@ -22,9 +22,9 @@ may be copied there.**
 | `pc/` | `build.ps1` (the builds), `setup.ps1` (the programs), `ssh.ps1` (optional: SSH for a helper on another computer). |
 | `web/` | The Worker and the page's shop. Its own README says how it fits together. |
 | `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. |
-| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `bridge.ts` (the page's half of the bridge), `body.ts` (builds the kit's character and sends it to the game), `admin.ts` (the admin's panel). |
+| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `bridge.ts` (the reader of the one line that is this game's own, `round`), `body.ts` (starts the kit's character with the two numbers for this game's hats), `admin.ts` (the admin's panel). The page's half of the bridge is the kit's (`@nano133/nanoterra/unreal`, `/unreal/body`): see "The bridge". |
 | `web/src/worker/` | The server. See "Never change". The shop, both sign-ins and the admin **are the package's**: these files only set them up on this game's tables and settings. |
-| `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the bridge's line format (`line.ts`), the body's bytes (`body-bytes.ts`), the security headers (`security.ts`). |
+| `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name and its switch for the character (`game.ts`), the security headers (`security.ts`). |
 | `web/migrations/` | The database tables. Add a new numbered file; never edit an applied one. |
 | `Packaged/` | The engine's web package (a build result). Never commit it: its page files are Epic's. |
 
@@ -116,9 +116,11 @@ A creator's own game takes three folders of this repository: `Plugins/NanoPage`,
   name with no change to a test. When one fails after a copy, the game is wrong, not the test.
 - **What the tests ask of the game's C++:** that it reads the four words of the page's line (`body`, `hat`, `hatcolor`,
   `sheet`) and knows the four hat words; that it tells the page what it shows, as
-  `"worn body=%s hat=%s hatcolor=%s sheet=%d"`; and that `web/src/client/bridge.ts` has a reader (`onGame`) for each
-  line that the C++ tells, and for no other. The test takes every `TEXT("name key=value ...")` in the game's C++ for
-  a line that the game tells: do not write a log line of that shape.
+  `"worn body=%s hat=%s hatcolor=%s sheet=%d"`; and that the page has a reader (`onGame`) for each line that the C++
+  tells, and for no other. The readers are the kit's own (`onWorn`, `onBody`: the test reads them from the package's
+  source in `node_modules`) and the ones in `web/src/client/bridge.ts`. The test takes every
+  `TEXT("name key=value ...")` in the game's C++ for a line that the game tells: do not write a log line of that
+  shape.
 - **The `round` line is the raft game's own** (`result`, `seconds`, `crates`). Write the game's own line and its own
   reader in `bridge.ts`, or take both out.
   Keep `result=1` as "won": the page's `main.ts` reads it (the character waves).
@@ -155,9 +157,20 @@ A creator's own game takes three folders of this repository: `Plugins/NanoPage`,
 One line each way, never a command. Do not write `EM_ASM` or any JavaScript in the game's C++: the plugin has the only
 block, and one comma outside a parenthesis in such a block breaks the build.
 
+**The two halves.** The game's half is the plugin (`Plugins/NanoPage`, C++). The page's half is the kit's, since its
+0.22.0: `tellGame`, `stateLine`, `onGame`, `onWorn`, `onBody`, `whenGameIsThere` and `holdPointer` come from
+`@nano133/nanoterra/unreal`, and the player's character (`startBody`) from `@nano133/nanoterra/unreal/body`. Do not
+copy that code into the game: use it from the package. Three files of `web/` keep what is the game's own:
+`src/shared/looks.ts` (the line: the kit's words, then the game's), `src/client/bridge.ts` (the readers of the
+game's own lines) and `src/client/body.ts` (the two numbers for the hats). A game that was made from this starter
+before 2026-12-13 has its own copies of the kit's code in `body.ts`, `src/shared/body-bytes.ts` and
+`src/shared/line.ts`. They speak to the same plugin and still work. The move to the kit's paths changes `web/`
+only: no engine build.
+
 **The page tells the game** (how things look, or that a sheet is open):
 
-1. Add the word to the line in `web/src/shared/looks.ts` (`stateLine`), as `key=value` with no space in the value.
+1. Add the word to the line in `web/src/shared/looks.ts` (`stateLine`), as `key=value` with no space in the value:
+   after the kit's four words of a look, as the comment there shows. The whole line is at most 255 characters.
 2. Read it in `Source/NanoStarter/RaftLook.cpp` with `NanoPage::Word`, `NanoPage::Color` or `NanoPage::Flag`.
 3. Add it to `FRaftLook::Told()`, so the game says back what it shows, and to the test in `web/test/page.test.ts`.
 
@@ -165,7 +178,8 @@ block, and one comma outside a parenthesis in such a block breaks the build.
 
 1. In C++: `NanoPage::Tell(FString::Printf(TEXT("score points=%d"), Points));` A name, then words of `key=value`.
    Printable ASCII, at most 200 characters.
-2. In `web/src/client/bridge.ts`: `onGame("score", (w) => ({ points: Number(w.points) }), heard)`.
+2. In `web/src/client/bridge.ts`, with the kit's `onGame` and `readWhole`:
+   `onGame("score", (w) => ({ points: readWhole(w.points) }), heard)`.
 
 The rules, which are about money and fairness:
 
@@ -184,8 +198,9 @@ The rules, which are about money and fairness:
 ## The player's character
 
 `UNanoBodyComponent` on the player's actor draws the kit's character: the body that a player has on Nanoterra, or the
-kit's first body. The page builds it with the kit's own code (`web/src/client/body.ts`) and sends the shapes once and a
-pose each frame; the component draws them and tells the page how the actor moves.
+kit's first body. The page builds it with the kit's own code (`startBody` of `@nano133/nanoterra/unreal/body`, which
+`web/src/client/body.ts` starts) and sends the shapes once and a pose each frame; the component draws them and tells
+the page how the actor moves.
 
 - Place the component at the actor's feet. Set `Height` in centimetres.
 - `OnBody` fires when a body arrives or goes: hide or show the game's own character there.

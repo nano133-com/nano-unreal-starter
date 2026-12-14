@@ -22,7 +22,7 @@ the browser
   the page (Epic's own, from the build)
     the canvas            Unreal Engine: the game (WebAssembly, WebGPU)
     over the canvas       the kit: the Looks sheet, the pay sheet, the sign-in sheet   (web/src/client)
-    between them          one line each way                                            (Plugins/NanoPage)
+    between them          one line each way        (the game's half: Plugins/NanoPage; the page's half: the kit)
 
 Cloudflare
   a Worker                serves the build from a bucket (R2), with the headers that the engine needs
@@ -51,7 +51,7 @@ NanoPage::Tell(TEXT("round result=1 seconds=12.5"));
 ```
 
 ```ts
-// The page (web/src/client/bridge.ts):
+// The page. Its half of the bridge is the kit's: import { tellGame, onGame } from "@nano133/nanoterra/unreal".
 tellGame("body=ff8a3d hat=cap sheet=0");
 onGame("round", (w) => ({ result: Number(w.result) }), (round) => { /* show it */ });
 ```
@@ -65,6 +65,11 @@ Two rules keep this safe, and the code comments say why:
 
 The game thread is a Worker in the browser, and the page is on the main thread. A call that waits across the two stops
 the game. So each side writes into a buffer in the game's memory and sets a flag, and the other side reads it.
+
+**Where each half is.** The game's half is this repository's plugin, `Plugins/NanoPage` (C++). The page's half is in
+the kit since its 0.22.0: `@nano133/nanoterra/unreal` (the lines) and `@nano133/nanoterra/unreal/body` (the player's
+character). `web/src/client/main.ts` shows how a page uses both. The kit's README has a part for it, "An Unreal
+Engine web game".
 
 ## The player's character
 

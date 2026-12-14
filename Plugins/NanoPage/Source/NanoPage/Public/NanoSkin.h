@@ -11,7 +11,7 @@
  * Everything arrives in the engine's own space (centimetres, Z up, X forward): the page does that change, so that a wrong
  * axis or a wrong side of a triangle is fixed with no new build of the game.
  *
- * The bytes (little-endian), as web/src/client/body.ts writes them:
+ * The bytes (little-endian), as the nano133 kit writes them (bodyBytes, @nano133/nanoterra/unreal/body):
  *   16 fields of 4 bytes: 'RBD1', the byte count, the bones, the toon vertices, the ink vertices, the height of the
  *     kit's first body in centimetres, the ink line's width in pixels, the ink's colour (3 floats, linear), 6 spare.
  *   the toon mesh:  places (3 floats a vertex), normals (3 floats), colours (4 bytes: sRGB and 255),

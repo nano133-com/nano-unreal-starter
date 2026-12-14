@@ -24,7 +24,7 @@ the browser
 the page
   the engine's canvas   (Unreal Engine, WebAssembly, on a Worker thread)
   the kit's sheets      (the Looks sheet, the pay sheet, the sign-in sheet: over the canvas)
-  the bridge            one line each way (src/client/bridge.ts; the game's half is Plugins/NanoPage)
+  the bridge            one line each way (the kit's @nano133/nanoterra/unreal; the game's half is Plugins/NanoPage)
 ```
 
 **Why the page is not in this folder's build.** The game's page is Epic's own `index.html`, a file of the packaged
@@ -232,7 +232,7 @@ deletes the Worker alone: the bucket and the database stay until they are delete
 
 `looks.json` holds them: an `id`, a `name`, a price in US dollars (`priceUsd`) and a `change` (a `body` colour, an
 optional `hat` and `hatColor`). One look must be free. The page sends the worn look to the game as one line
-(`stateLine` in `src/shared/looks.ts`), and the game paints the body and builds the hat (in the starter:
+(`stateLine` in `src/shared/looks.ts`: the kit's words), and the game paints the body and builds the hat (in the starter:
 `Source/NanoStarter/RaftLook.cpp` and `RaftCharacter.cpp`).
 
 A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. The list is the kit's
@@ -295,7 +295,7 @@ Good to know on this computer:
 | `test/api.test.ts` | The API: a visitor, another site, a signed-in player; test mode has no address; a paid order gives the look once. |
 | `test/page.test.ts` | The isolation headers, the security policy, each kind of game file read, the lines of the bridge, and the admin's page. |
 | `test/admin.test.ts` | The kit's admin rules on this Worker: its conformance suite, its sign-in chain contract and its store contract. |
-| `test/body.test.ts` | The body's bytes as the game reads them, and the pose: each vertex is where three.js itself puts it, for five bodies. |
+| `test/body.test.ts` | The body's bytes as the game reads them, and the pose: each vertex is where three.js itself puts it, for five bodies. The bytes are the kit's (`@nano133/nanoterra/unreal/body`); the test proves that the kit and this plugin agree on the sizes and on the length of a line. |
 | `test/nanoterra.test.ts` | The kit's rules of Sign in from Nanoterra on this Worker, and that `/api/me` gives the player's character. |
 | `test/listing.test.ts` | The listing file (`/nano-game.json`) by Nanoterra's rules, its two pictures, and that a real address keeps test mode. |
 
@@ -304,8 +304,8 @@ Never weaken a test to make it pass. The kit's suites are the kit's rules about 
 **The tests name no game.** They take the game's name from `src/shared/game.ts`, the looks from `looks.json`, and the
 game's C++ from every `.cpp` and `.h` file under `../Source`. A game that copied this folder changes no test. What
 `test/page.test.ts` asks of that C++: the four words of the page's line and the four hat words, the line
-`"worn body=%s hat=%s hatcolor=%s sheet=%d"` that the game says back, and a reader in `src/client/bridge.ts` for each
-line that the C++ tells (`NanoPage::Tell`) and for no other. The starter's `round` line is the raft game's own.
+`"worn body=%s hat=%s hatcolor=%s sheet=%d"` that the game says back, and a reader for each line that the C++ tells
+(`NanoPage::Tell`) and for no other: the kit's own readers (`onWorn`, `onBody`) or one in `src/client/bridge.ts`. The starter's `round` line is the raft game's own.
 
 ## Sign in from Nanoterra
 

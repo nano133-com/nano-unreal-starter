@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { readLine } from "../src/shared/line";
+import { readLine } from "@nano133/nanoterra/unreal";
 import { OUTFITS, stateLine } from "../src/shared/looks";
 import { GAME } from "../src/shared/game";
 import { adminContentSecurityPolicy, contentSecurityPolicy, ENGINE_STYLE_HASH, headersFile, securityHeaders } from "../src/shared/security";
@@ -171,7 +171,7 @@ describe("the lines that the game tells the page", () => {
     // A word with no "=" or no key is left out.
     expect(readLine("body ok =1 =2 x")).toEqual({ name: "body", words: {} });
   });
-  it("have the names and the words that the game's C++ writes (bridge.ts reads exactly these)", () => {
+  it("have the names and the words that the game's C++ writes (the page's readers read exactly these)", () => {
     const game = gameCpp();
     const body = readFileSync("../Plugins/NanoPage/Source/NanoPage/Private/NanoBodyComponent.cpp", "utf8");
     // The game says back the look that it shows, in the words of the page's own line.
@@ -185,10 +185,12 @@ describe("the lines that the game tells the page", () => {
       for (const word of m[2]!.trim().split(" ")) keys.add(word.split("=")[0]!);
       told.set(m[1]!, keys);
     }
-    // Every reader in bridge.ts: onGame("name", (w) => ... w.key ...), each on one line.
+    // Every reader: onGame("name", (w) => ... w.key ...), each on one line. The kit's bridge reads the plugin's lines and
+    // the look said back (its source is in the package); bridge.ts reads this game's own.
     const read = new Map<string, string[]>();
-    for (const line of readFileSync("src/client/bridge.ts", "utf8").split("\n")) {
-      const name = /^\s*onGame\("([a-z]+)"/.exec(line)?.[1];
+    const readers = ["node_modules/@nano133/nanoterra/src/unreal/index.ts", "src/client/bridge.ts"].map((file) => readFileSync(file, "utf8")).join("\n");
+    for (const line of readers.split("\n")) {
+      const name = /^\s*(?:return )?onGame\("([a-z]+)"/.exec(line)?.[1];
       if (name) read.set(name, [...line.matchAll(/\bw\.([a-z]+)/g)].map((m) => m[1]!));
     }
     // The page reads the lines that the C++ tells, and no other; and each word that it reads, the C++ writes.

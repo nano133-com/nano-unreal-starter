@@ -4,6 +4,7 @@
 
 import list from "../../looks.json" with { type: "json" };
 import { checkLooks, isOutfit, type Change, type Look } from "@nano133/nanoterra/looks";
+import { stateLine as lookLine } from "@nano133/nanoterra/unreal";
 
 export { isOutfit };
 export type { Look };
@@ -19,13 +20,14 @@ export const outfitById = (id: unknown): Outfit | undefined => OUTFITS.find((l) 
 
 /**
  * The line of state that the page sends to the game (the starter's reader: RaftLook.h in the game's C++): the look, and whether a sheet of the
- * page is open. Colours are six hex digits with no "#". The game leaves out any word that it does not know.
+ * page is open. The words are the kit's (`stateLine` of @nano133/nanoterra/unreal):
+ *
+ *   body=ff8a3d       the body's colour, six hex digits with no "#"
+ *   hat=cap           none, cap, beanie, crown or tophat
+ *   hatcolor=1c6e4f   the hat's colour; only with a hat
+ *   sheet=1           a sheet of the page is open (0: none)
+ *
+ * The game leaves out any word that it does not know. A word of the game's own goes after the kit's, here:
+ * `${lookLine(look, sheetOpen)} wind=1`. No word may change a rule, a score or a speed.
  */
-export function stateLine(look: Outfit, sheetOpen: boolean): string {
-  const hex = (c: string | undefined) => (/^#[0-9a-fA-F]{6}$/.test(c ?? "") ? c!.slice(1).toLowerCase() : null);
-  const words = [`body=${hex(look.change.body) ?? "4aa8ff"}`];
-  if (look.change.hat) words.push(`hat=${look.change.hat}`, `hatcolor=${hex(look.change.hatColor) ?? "ffffff"}`);
-  else words.push("hat=none");
-  words.push(`sheet=${sheetOpen ? 1 : 0}`);
-  return words.join(" ");
-}
+export const stateLine = (look: Outfit, sheetOpen: boolean): string => lookLine(look, sheetOpen);

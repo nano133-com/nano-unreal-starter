@@ -1,12 +1,13 @@
 // The body that crosses from the page to the game: the nano133 kit's character as bytes, and its pose as matrices
-// (src/shared/body-bytes.ts; the game's reader is the Nano Page plugin's NanoSkin.cpp). The kit runs here as it runs in
-// the page. The proof of the pose is three.js itself: a vertex moved by this file's matrices is where three.js puts it.
+// (the kit's @nano133/nanoterra/unreal/body; the game's reader is the Nano Page plugin's NanoSkin.cpp). The kit runs here as it runs in
+// the page. The proof of the pose is three.js itself: a vertex moved by the kit's matrices is where three.js puts it.
 
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { createCharacter, diceRecord, HEIGHT, type Character } from "@nano133/nanoterra/character";
 import { describe, expect, it } from "vitest";
-import { BODY_MAGIC, bodyBytes, corners, HEADER_FIELDS, TOON_FLIP, MATRIX_FLOATS, MAX_BONES, MAX_VERTICES, writeMatrix, writePose } from "../src/shared/body-bytes";
+import { STATE_LIMIT, TOLD_LIMIT } from "@nano133/nanoterra/unreal";
+import { BODY_MAGIC, bodyBytes, corners, HEADER_FIELDS, TOON_FLIP, MATRIX_FLOATS, MAX_BONES, MAX_VERTICES, writeMatrix, writePose } from "@nano133/nanoterra/unreal/body";
 
 const OPTIONS = { unitHeight: HEIGHT, inkPixels: 2.6, ink: [0.012, 0.008, 0.03] as const, skipBones: ["shadow"] };
 const pad4 = (n: number) => (n + 3) & ~3;
@@ -180,5 +181,12 @@ describe("the two halves", () => {
     expect(h).toContain(`MaxBones = ${MAX_BONES}`);
     expect(h).toContain(`MaxVertices = ${MAX_VERTICES}`);
     expect(h).toContain(`MatrixFloats = ${MATRIX_FLOATS}`);
+  });
+
+  it("agree on the length of a line (NanoPage.cpp)", () => {
+    const page = readFileSync("../Plugins/NanoPage/Source/NanoPage/Private/NanoPage.cpp", "utf8");
+    // The buffer for the page's line holds one byte more: the zero at its end.
+    expect(page).toContain(`StateSize = ${STATE_LIMIT + 1}`);
+    expect(page).toContain(`MaxLine = ${TOLD_LIMIT}`);
   });
 });

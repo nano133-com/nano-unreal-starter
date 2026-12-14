@@ -3,7 +3,7 @@
 //
 // The parts are the nano133 kit's, mounted as the nano133 game starter mounts them (its src/client/main.ts): the Looks sheet
 // and the pay sheet (`mountShop`) and the player's sign-in sheet (`mountPlayerSignin`). This file gives them what is this
-// game's: what the player owns and wears, and the line of state that shows a look on the character in the engine (bridge.ts).
+// game's: what the player owns and wears, and the line of state that shows a look on the character in the engine (looks.ts; the bridge is the kit's).
 
 import "@nano133/nanoterra/shop/style.css";
 import "@nano133/nanoterra/player-signin/style.css";
@@ -15,7 +15,8 @@ import { FREE_LOOK, isOutfit, LOOKS, outfitById, stateLine, type Outfit } from "
 import { get, post, type Config, type Me } from "./api";
 import { unpackRecord, type LookRecord } from "@nano133/nanoterra/character/record";
 import type { Body } from "./body";
-import { holdPointer, onBody, onRound, onWorn, tellGame, whenGameIsThere } from "./bridge";
+import { holdPointer, onBody, onWorn, tellGame, whenGameIsThere } from "@nano133/nanoterra/unreal";
+import { onRound } from "./bridge";
 import { personCheck } from "./turnstile";
 
 const WORN_KEY = "worn.v1";
