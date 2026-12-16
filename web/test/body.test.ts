@@ -1,13 +1,13 @@
 // The body that crosses from the page to the game: the nano133 kit's character as bytes, and its pose as matrices
-// (the kit's @nano133/nanoterra/unreal/body; the game's reader is the Nano Page plugin's NanoSkin.cpp). The kit runs here as it runs in
+// (the kit's @nano133/nanoterra/engine/body; the game's reader is the Nano Page plugin's NanoSkin.cpp). The kit runs here as it runs in
 // the page. The proof of the pose is three.js itself: a vertex moved by the kit's matrices is where three.js puts it.
 
 import { readFileSync } from "node:fs";
 import * as THREE from "three";
 import { createCharacter, diceRecord, HEIGHT, type Character } from "@nano133/nanoterra/character";
 import { describe, expect, it } from "vitest";
-import { STATE_LIMIT, TOLD_LIMIT } from "@nano133/nanoterra/unreal";
-import { BODY_MAGIC, bodyBytes, corners, HEADER_FIELDS, TOON_FLIP, MATRIX_FLOATS, MAX_BONES, MAX_VERTICES, writeMatrix, writePose } from "@nano133/nanoterra/unreal/body";
+import { STATE_LIMIT, TOLD_LIMIT } from "@nano133/nanoterra/engine";
+import { BODY_MAGIC, bodyBytes, corners, HEADER_FIELDS, TOON_FLIP, MATRIX_FLOATS, MAX_BONES, MAX_VERTICES, writeMatrix, writePose } from "@nano133/nanoterra/engine/body";
 
 const OPTIONS = { unitHeight: HEIGHT, inkPixels: 2.6, ink: [0.012, 0.008, 0.03] as const, skipBones: ["shadow"] };
 const pad4 = (n: number) => (n + 3) & ~3;

@@ -15,7 +15,7 @@ import { FREE_LOOK, isOutfit, LOOKS, outfitById, stateLine, type Outfit } from "
 import { get, post, type Config, type Me } from "./api";
 import { unpackRecord, type LookRecord } from "@nano133/nanoterra/character/record";
 import type { Body } from "./body";
-import { holdPointer, onBody, onWorn, tellGame, whenGameIsThere } from "@nano133/nanoterra/unreal";
+import { holdPointer, onBody, onWorn, tellGame, whenGameIsThere } from "@nano133/nanoterra/engine";
 import { onRound } from "./bridge";
 import { personCheck } from "./turnstile";
 

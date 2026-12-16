@@ -24,7 +24,7 @@ the browser
 the page
   the engine's canvas   (Unreal Engine, WebAssembly, on a Worker thread)
   the kit's sheets      (the Looks sheet, the pay sheet, the sign-in sheet: over the canvas)
-  the bridge            one line each way (the kit's @nano133/nanoterra/unreal; the game's half is Plugins/NanoPage)
+  the bridge            one line each way (the kit's @nano133/nanoterra/engine; the game's half is Plugins/NanoPage)
 ```
 
 **Why the page is not in this folder's build.** The game's page is Epic's own `index.html`, a file of the packaged
@@ -295,7 +295,7 @@ Good to know on this computer:
 | `test/api.test.ts` | The API: a visitor, another site, a signed-in player; test mode has no address; a paid order gives the look once. |
 | `test/page.test.ts` | The isolation headers, the security policy, each kind of game file read, the lines of the bridge, and the admin's page. |
 | `test/admin.test.ts` | The kit's admin rules on this Worker: its conformance suite, its sign-in chain contract and its store contract. |
-| `test/body.test.ts` | The body's bytes as the game reads them, and the pose: each vertex is where three.js itself puts it, for five bodies. The bytes are the kit's (`@nano133/nanoterra/unreal/body`); the test proves that the kit and this plugin agree on the sizes and on the length of a line. |
+| `test/body.test.ts` | The body's bytes as the game reads them, and the pose: each vertex is where three.js itself puts it, for five bodies. The bytes are the kit's (`@nano133/nanoterra/engine/body`); the test proves that the kit and this plugin agree on the sizes and on the length of a line. |
 | `test/nanoterra.test.ts` | The kit's rules of Sign in from Nanoterra on this Worker, and that `/api/me` gives the player's character. |
 | `test/listing.test.ts` | The listing file (`/nano-game.json`) by Nanoterra's rules, its two pictures, and that a real address keeps test mode. |
 

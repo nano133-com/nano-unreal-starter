@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { readLine } from "@nano133/nanoterra/unreal";
+import { readLine } from "@nano133/nanoterra/engine";
 import { OUTFITS, stateLine } from "../src/shared/looks";
 import { GAME } from "../src/shared/game";
 import { adminContentSecurityPolicy, contentSecurityPolicy, ENGINE_STYLE_HASH, headersFile, securityHeaders } from "../src/shared/security";
@@ -188,7 +188,7 @@ describe("the lines that the game tells the page", () => {
     // Every reader: onGame("name", (w) => ... w.key ...), each on one line. The kit's bridge reads the plugin's lines and
     // the look said back (its source is in the package); bridge.ts reads this game's own.
     const read = new Map<string, string[]>();
-    const readers = ["node_modules/@nano133/nanoterra/src/unreal/index.ts", "src/client/bridge.ts"].map((file) => readFileSync(file, "utf8")).join("\n");
+    const readers = ["node_modules/@nano133/nanoterra/src/engine/index.ts", "src/client/bridge.ts"].map((file) => readFileSync(file, "utf8")).join("\n");
     for (const line of readers.split("\n")) {
       const name = /^\s*(?:return )?onGame\("([a-z]+)"/.exec(line)?.[1];
       if (name) read.set(name, [...line.matchAll(/\bw\.([a-z]+)/g)].map((m) => m[1]!));

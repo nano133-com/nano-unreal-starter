@@ -4,7 +4,7 @@
 
 import list from "../../looks.json" with { type: "json" };
 import { checkLooks, isOutfit, type Change, type Look } from "@nano133/nanoterra/looks";
-import { stateLine as lookLine } from "@nano133/nanoterra/unreal";
+import { stateLine as lookLine } from "@nano133/nanoterra/engine";
 
 export { isOutfit };
 export type { Look };
@@ -20,7 +20,7 @@ export const outfitById = (id: unknown): Outfit | undefined => OUTFITS.find((l) 
 
 /**
  * The line of state that the page sends to the game (the starter's reader: RaftLook.h in the game's C++): the look, and whether a sheet of the
- * page is open. The words are the kit's (`stateLine` of @nano133/nanoterra/unreal):
+ * page is open. The words are the kit's (`stateLine` of @nano133/nanoterra/engine):
  *
  *   body=ff8a3d       the body's colour, six hex digits with no "#"
  *   hat=cap           none, cap, beanie, crown or tophat

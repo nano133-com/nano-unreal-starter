@@ -1,12 +1,12 @@
 // The player's body: the nano133 kit's character, built in this page and drawn by the game.
 //
-// The code is the kit's (`startBody` of @nano133/nanoterra/unreal/body): it builds the shapes with the kit's own
+// The code is the kit's (`startBody` of @nano133/nanoterra/engine/body): it builds the shapes with the kit's own
 // three.js code, sends them to the game once and a pose each frame, and the engine only draws them. This file holds
 // what is this game's own: the two numbers that fit the game's hats to the kit's head.
 //
 // main.ts loads this file after the game is on the page, so three.js (about 150 kB) never slows the first screen.
 
-import { startBody as startKitBody, type Body, type BodyLook } from "@nano133/nanoterra/unreal/body";
+import { startBody as startKitBody, type Body, type BodyLook } from "@nano133/nanoterra/engine/body";
 
 export type { Body, BodyLook };
 

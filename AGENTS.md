@@ -22,7 +22,7 @@ may be copied there.**
 | `pc/` | `build.ps1` (the builds), `setup.ps1` (the programs), `ssh.ps1` (optional: SSH for a helper on another computer). |
 | `web/` | The Worker and the page's shop. Its own README says how it fits together. |
 | `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. |
-| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `bridge.ts` (the reader of the one line that is this game's own, `round`), `body.ts` (starts the kit's character with the two numbers for this game's hats), `admin.ts` (the admin's panel). The page's half of the bridge is the kit's (`@nano133/nanoterra/unreal`, `/unreal/body`): see "The bridge". |
+| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `bridge.ts` (the reader of the one line that is this game's own, `round`), `body.ts` (starts the kit's character with the two numbers for this game's hats), `admin.ts` (the admin's panel). The page's half of the bridge is the kit's (`@nano133/nanoterra/engine`, `/engine/body`): see "The bridge". |
 | `web/src/worker/` | The server. See "Never change". The shop, both sign-ins and the admin **are the package's**: these files only set them up on this game's tables and settings. |
 | `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name and its switch for the character (`game.ts`), the security headers (`security.ts`). |
 | `web/migrations/` | The database tables. Add a new numbered file; never edit an applied one. |
@@ -157,9 +157,9 @@ A creator's own game takes three folders of this repository: `Plugins/NanoPage`,
 One line each way, never a command. Do not write `EM_ASM` or any JavaScript in the game's C++: the plugin has the only
 block, and one comma outside a parenthesis in such a block breaks the build.
 
-**The two halves.** The game's half is the plugin (`Plugins/NanoPage`, C++). The page's half is the kit's, since its
-0.22.0: `tellGame`, `stateLine`, `onGame`, `onWorn`, `onBody`, `whenGameIsThere` and `holdPointer` come from
-`@nano133/nanoterra/unreal`, and the player's character (`startBody`) from `@nano133/nanoterra/unreal/body`. Do not
+**The two halves.** The game's half is the plugin (`Plugins/NanoPage`, C++). The page's half is the kit's (at this
+path since its 0.25.0): `tellGame`, `stateLine`, `onGame`, `onWorn`, `onBody`, `whenGameIsThere` and `holdPointer` come from
+`@nano133/nanoterra/engine`, and the player's character (`startBody`) from `@nano133/nanoterra/engine/body`. Do not
 copy that code into the game: use it from the package. Three files of `web/` keep what is the game's own:
 `src/shared/looks.ts` (the line: the kit's words, then the game's), `src/client/bridge.ts` (the readers of the
 game's own lines) and `src/client/body.ts` (the two numbers for the hats). A game that was made from this starter
@@ -198,7 +198,7 @@ The rules, which are about money and fairness:
 ## The player's character
 
 `UNanoBodyComponent` on the player's actor draws the kit's character: the body that a player has on Nanoterra, or the
-kit's first body. The page builds it with the kit's own code (`startBody` of `@nano133/nanoterra/unreal/body`, which
+kit's first body. The page builds it with the kit's own code (`startBody` of `@nano133/nanoterra/engine/body`, which
 `web/src/client/body.ts` starts) and sends the shapes once and a pose each frame; the component draws them and tells
 the page how the actor moves.
 

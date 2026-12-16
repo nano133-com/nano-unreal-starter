@@ -51,7 +51,7 @@ NanoPage::Tell(TEXT("round result=1 seconds=12.5"));
 ```
 
 ```ts
-// The page. Its half of the bridge is the kit's: import { tellGame, onGame } from "@nano133/nanoterra/unreal".
+// The page. Its half of the bridge is the kit's: import { tellGame, onGame } from "@nano133/nanoterra/engine".
 tellGame("body=ff8a3d hat=cap sheet=0");
 onGame("round", (w) => ({ result: Number(w.result) }), (round) => { /* show it */ });
 ```
@@ -67,7 +67,7 @@ The game thread is a Worker in the browser, and the page is on the main thread. 
 the game. So each side writes into a buffer in the game's memory and sets a flag, and the other side reads it.
 
 **Where each half is.** The game's half is this repository's plugin, `Plugins/NanoPage` (C++). The page's half is in
-the kit since its 0.22.0: `@nano133/nanoterra/unreal` (the lines) and `@nano133/nanoterra/unreal/body` (the player's
+the kit (this path since its 0.25.0): `@nano133/nanoterra/engine` (the lines) and `@nano133/nanoterra/engine/body` (the player's
 character). `web/src/client/main.ts` shows how a page uses both. The kit's README has a part for it, "An Unreal
 Engine web game".
 
