@@ -24,7 +24,7 @@ may be copied there.**
 | `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. |
 | `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `bridge.ts` (the reader of the one line that is this game's own, `round`), `body.ts` (starts the kit's character with the two numbers for this game's hats), `admin.ts` (the admin's panel). The page's half of the bridge is the kit's (`@nano133/nanoterra/engine`, `/engine/body`): see "The bridge". |
 | `web/src/worker/` | The server. See "Never change". The shop, both sign-ins and the admin **are the package's**: these files only set them up on this game's tables and settings. |
-| `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name and its switch for the character (`game.ts`), the security headers (`security.ts`). |
+| `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name and its switch for the character (`game.ts`), the security headers (`security.ts`), the passkey scheme (`scheme.ts`: the owner's passkeys for `/admin`; set the game's own domain in it once, before the first passkey, then never edit it). |
 | `web/migrations/` | The database tables. Add a new numbered file; never edit an applied one. |
 | `Packaged/` | The engine's web package (a build result). Never commit it: its page files are Epic's. |
 
@@ -248,8 +248,10 @@ the page how the actor moves.
    commit or a chat. `.dev.vars`, `.env` and `.wrangler` stay in `.gitignore`.
 3. **The shop, the two sign-ins and the admin are the package's.** Use them from `@nano133/nanoterra`. Do not copy
    their code into the game, do not loosen their limits, and do not use the older package `@nano133/checkout`.
-4. **The admin's guard.** Only the wallet of `RECEIVE_ADDRESS`, signed in from `/admin`, reads or changes anything
-   under `/api/admin`. A player's login is never an admin login, the owner's own included.
+4. **The admin's guard.** Only the owner, signed in from `/admin`, reads or changes anything under `/api/admin`: with the wallet of
+   `RECEIVE_ADDRESS`, with a passkey that this wallet linked, or with "Continue with Nanoterra" (it trusts Nanoterra with `/admin`, never with
+   money; an owner who does not want it takes the `nanoterra` line out of `adminSigninOf`). A player's login is never an admin login, the owner's
+   own included, and a player's sign-in from Nanoterra neither. `web/src/worker/index.ts` asks the admin's sign-in before `nanoterraConnect`.
 5. **The two security policies.** The engine's page needs `blob:`, WebAssembly and Workers; the admin's page gets none
    of them. Do not merge the two, and do not add `'unsafe-inline'` or `'unsafe-eval'` to either.
 6. **The isolation headers** (`Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`): without them the engine

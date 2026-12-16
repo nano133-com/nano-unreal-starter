@@ -43,7 +43,7 @@ describe("a visitor", () => {
   it("reads the config: test mode, and no person check", async () => {
     const r = await new Browser().call(env, "/api/config");
     expect(r.status).toBe(200);
-    expect(r.body).toEqual({ name: GAME.name, testMode: true, turnstileSiteKey: null });
+    expect(r.body).toEqual({ name: GAME.name, testMode: true, turnstileSiteKey: null, nanoterraAdmin: false });
   });
 
   it("is nobody, and owns nothing", async () => {

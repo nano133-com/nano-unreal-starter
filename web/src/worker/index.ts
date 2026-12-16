@@ -90,7 +90,8 @@ export async function handleApi(req: Request, env: Env, now = Date.now()): Promi
 
   if (method === "GET" && path === "/api/config") {
     // Whether pay screens are in test mode, and Turnstile's site key or null: the shop's rules.
-    return json({ name: GAME.name, ...shop.config() });
+    // `nanoterraAdmin`: whether /admin offers "Continue with Nanoterra" (the game has its client id and secret).
+    return json({ name: GAME.name, ...shop.config(), nanoterraAdmin: adminSigninOf(env, now).nanoterra });
   }
 
   const order = await shop.handle(req);
@@ -133,7 +134,8 @@ export default {
     try {
       // Sign in from Nanoterra: the kit's four routes (src/worker/nanoterra.ts), with their own policy on every page.
       if (path.startsWith("/nanoterra/")) {
-        const answer = await nanoterraConnect(env).handle(req);
+        // The ADMIN's "Continue with Nanoterra" first: it comes back to the same callback, and takes only a sign-in that /admin started in this browser.
+        const answer = (await adminSigninOf(env).handle(req)) ?? (await nanoterraConnect(env).handle(req));
         if (answer) return secure(answer, false);
       }
       if (path === "/nano-game.json" && (req.method === "GET" || req.method === "HEAD")) {

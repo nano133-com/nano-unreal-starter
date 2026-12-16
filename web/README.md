@@ -17,7 +17,7 @@ the browser
   GET /admin            -> the Worker: the admin's page, a small page of its own with its own policy
   GET /admin/*          -> Cloudflare's static files (the admin's script and stylesheet), no Worker
   /api/admin/*          -> the Worker: the kit's admin, behind the kit's guard
-  /api/admin-signin/*   -> the Worker: the kit's admin sign-in (the owner's wallet)
+  /api/admin-signin/*   -> the Worker: the kit's admin sign-in (the owner's wallet, passkey or Nanoterra account)
   /nanoterra/*          -> the Worker: the kit's Sign in from Nanoterra (a player arrives with their own character)
   GET /nano-game.json   -> the Worker: the listing file that Nanoterra's "Launch my game" reads
 
@@ -175,7 +175,7 @@ non-interactive context"): no for each `create`, and yes for the tables question
 in the output, and check after each `create` that `wrangler.jsonc` has no new lines.
 
 Then put your own names in three places: `name`, the bucket's name and the database's name and id in `wrangler.jsonc`;
-`BUCKET` in `scripts/put-game.mjs`; the game's words in `src/shared/game.ts` (its name, one line, the creator's name).
+`BUCKET` in `scripts/put-game.mjs`; the game's words in `src/shared/game.ts` (its name, one line, the creator's name). The game's own domain goes in the three texts of `src/shared/scheme.ts`, once, before your first passkey (then `npm test` prints the two vectors for `test/scheme.test.ts`).
 The two pictures of the listing (`public/art/wide.jpg` and `tall.jpg`) are the starter's own game: make your game's
 own before you send the game to Nanoterra. The rule, which `test/listing.test.ts` checks: a JPEG under 1 MB each, the
 wide one 960 x 540 or more, the tall one 540 x 720 or more. 1600 x 900 and 900 x 1600 are good sizes. To take them
@@ -245,9 +245,14 @@ A look changes how the character looks, and nothing else.
 ## The admin (`/admin`)
 
 A private page for the owner: the money, the looks, the sales, the players and the settings. It is the
-kit's admin, used as it is. Only the wallet of `RECEIVE_ADDRESS` opens it (Berry Wallet or Nautilus), for one day. It
+kit's admin, used as it is. The wallet of `RECEIVE_ADDRESS` opens it (Berry Wallet or Nautilus), for one day. It
 works on the live address only: a wallet app on a phone cannot reach `localhost`.
 
+- **Two more ways in, after the wallet.** A passkey: the owner signs in with the wallet once, then Settings, "Passkeys", "Add a passkey". It
+  belongs to one address for good, so the owner adds a new one when the game moves to its own domain. "Continue with Nanoterra": the person
+  who is signed in at nanoterra.party with a passkey as this game's creator, when `RECEIVE_ADDRESS` is that account's address or a wallet linked
+  to it. It shows when the game has `NANOTERRA_CLIENT_ID` and `NANOTERRA_SECRET`, and it trusts Nanoterra with `/admin`, never with the
+  money. An owner who does not want it takes the `nanoterra` line out of `adminSigninOf` (`src/worker/admin.ts`).
 - The Worker answers `/admin` itself, with a policy that allows this site's own files, the kit's person check
   (Cloudflare Turnstile, named in the policy when it is off too) and nothing that the engine's page needs. The engine's
   page and its policy are not changed by it.
@@ -281,8 +286,7 @@ Good to know on this computer:
 - A clean load of `/admin` prints two errors in the browser's console: 401 for `/api/admin/summary` (the guard at
   work) and 404 for `/favicon.ico`. Neither is a fault.
 - The timed job (`crons`) does not run under `npm run dev`. It runs online.
-- Passkeys are off. The kit's SQL file makes two passkey tables all the same, and the admin's build holds a small
-  passkey file that the page does not load. Both are the kit's. Leave them.
+- The owner's passkeys use the scheme of `src/shared/scheme.ts`, which is frozen after its first use (put your own name in it first). The players have no passkey yet.
 - Both builds print an `[EVAL]` warning for `nanocurrency-web`. It is that package's own, and it did no harm.
 - If the game's page does not answer, the bucket on this computer can be empty: `npm run game` fills it from
   `../Packaged/Wasm` in about a minute, with no engine build.
@@ -298,6 +302,7 @@ Good to know on this computer:
 | `test/body.test.ts` | The body's bytes as the game reads them, and the pose: each vertex is where three.js itself puts it, for five bodies. The bytes are the kit's (`@nano133/nanoterra/engine/body`); the test proves that the kit and this plugin agree on the sizes and on the length of a line. |
 | `test/nanoterra.test.ts` | The kit's rules of Sign in from Nanoterra on this Worker, and that `/api/me` gives the player's character. |
 | `test/listing.test.ts` | The listing file (`/nano-game.json`) by Nanoterra's rules, its two pictures, and that a real address keeps test mode. |
+| `test/scheme.test.ts` | The passkey scheme is the one of the first day: two fixed vectors. |
 
 Never weaken a test to make it pass. The kit's suites are the kit's rules about money and sign-in.
 
@@ -318,5 +323,5 @@ computer.
 
 ## Not here
 
-The Nanoterra friends window and emotes, passkeys, plays that cost money, and the try-on stage of the kit's shop (it
+The Nanoterra friends window and emotes, passkeys for the players, plays that cost money, and the try-on stage of the kit's shop (it
 draws with three.js; this game's character is drawn by the engine).

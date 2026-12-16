@@ -26,7 +26,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
 export const get = <T>(path: string) => call<T>(path);
 export const post = <T>(path: string, body: unknown = {}) => call<T>(path, { method: "POST", body: JSON.stringify(body) });
 
-export type Config = { name: string; testMode: boolean; turnstileSiteKey: string | null };
+export type Config = { name: string; testMode: boolean; turnstileSiteKey: string | null; nanoterraAdmin?: boolean };
 export type Me = {
   address: string | null;
   owned: string[];

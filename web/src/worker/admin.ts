@@ -1,7 +1,7 @@
 // The creator's admin (/admin): the kit's handler (@nano133/nanoterra/admin) and the kit's admin sign-in (@nano133/nanoterra/admin-signin, on its one
 // fixed route /api/admin-signin), on this game's own D1 tables and the shop's status. Only the creator's own address (RECEIVE_ADDRESS), signed in with a
 // wallet less than a day ago, can read or change anything here. The shape is the nano133 game starter's src/worker/admin.ts, without what this game
-// does not have: plays, a friends list, a settings file and the owner's passkeys.
+// does not have: plays, a friends list and a settings file.
 //
 // The guard is the kit's `adminAccess`, and the sign-in that makes an admin login is the kit's too: never copy either into this file, and never loosen
 // them. What this file must get right is the part that is the game's own: the owner (receiveAddress), the session (the admin cookie only), the limits
@@ -23,8 +23,14 @@ import { memoryLimit } from "./ratelimit";
  * The ADMIN's sign-in: Berry Wallet or Nautilus on /api/admin-signin (`/start`, `/nano/:id`, `/nautilus?id=`, `/check`, `/signout`), with the admin
  * cookie `admin` (one day). Only RECEIVE_ADDRESS makes an admin login (null while the example address is set: then nobody does). Its rows are in the
  * player sign-in's two tables with scope 'admin', and in `admin_logins` (migrations/0004_admin_signin.sql). NanChat stays off (the kit's default: its
- * text cannot name the admin), and so do the owner's passkeys. The starts count with the player's in D1 (20 in 10 minutes for a visitor), after the
+ * text cannot name the admin). The starts count with the player's in D1 (20 in 10 minutes for a visitor), after the
  * person check (Turnstile, when the game has its keys).
+ *
+ * The owner's passkeys are on (`passkeys: true`): the owner's WALLET login links one, and then it opens /admin with no wallet. It cannot move money.
+ * "Continue with Nanoterra" (`nanoterra`, kit 0.27.0) is on while the game has its client id and secret: Nanoterra says that the person in this browser is
+ * this game's creator there and that RECEIVE_ADDRESS is theirs. It trusts Nanoterra with /admin, never with money: an owner who does not want that takes the
+ * line away. A PLAYER's sign-in
+ * from Nanoterra never opens /admin. It answers /nanoterra/callback too, so index.ts asks it before the player's connect.
  */
 export function adminSigninOf(env: Env, now = Date.now()): AdminSignin {
   return createAdminSignin({
@@ -33,6 +39,8 @@ export function adminSigninOf(env: Env, now = Date.now()): AdminSignin {
     limit: (key, limit, windowMs, at) => d1Limit(env.DB, key, limit, windowMs, at),
     visitor: (req) => visitorKey(env.DB, req),
     personCheck: (token, req) => turnstileCheck(env, token, req.headers.get("CF-Connecting-IP")),
+    passkeys: true,
+    nanoterra: { clientId: env.NANOTERRA_CLIENT_ID, secret: env.NANOTERRA_SECRET, site: env.NANOTERRA_ORIGIN },
     now: () => now,
     onError: (e) => console.error("admin sign-in failed", e instanceof Error ? e.message : String(e)),
   });

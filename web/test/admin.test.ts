@@ -2,7 +2,7 @@
 // sign-in's session (@nano133/nanoterra/admin-signin on /api/admin-signin), receiveAddress, the D1 store and the whole Worker (worker.fetch). They
 // prove the part that is the game's own: that the game reads the ADMIN cookie only, passes its real owner, and that every route the handler lists is
 // behind the guard. The pure guard has its own tests in the kit. The shape is the nano133 game starter's test/adminConformance.test.ts, without what
-// this game does not have (the owner's passkeys, plays).
+// this game does not have (plays).
 //
 // No network and no real wallet: each key is made in the test, and no order waits for a payment, so the payment check asks no node.
 
@@ -341,14 +341,12 @@ describe("what only this game's wiring decides", () => {
     expect(own.headers.get("access-control-allow-origin")).toBe(ORIGIN);
   });
 
-  it("the admin has no part that this game did not turn on: no NanChat, no passkey, no plays", async () => {
+  it("the admin has no part that this game did not turn on: no NanChat, no plays", async () => {
     const visitor = () => new Browser(ORIGIN, { "CF-Connecting-IP": from() });
     // NanChat's text cannot name the admin: the kit refuses it for the admin, and the player's sign-in still has it.
     const nanchat = await visitor().call(live(), "/api/admin-signin/start", { body: { way: "nanchat" } });
     expect(nanchat.status).toBe(400);
     expect((await visitor().call(live(), "/api/signin/start", { body: { way: "nanchat" } })).status).toBe(200);
-    // The owner's passkeys are off: their routes are no routes.
-    for (const path of ["/api/admin-signin/passkey", "/api/admin-signin/passkeys", "/api/admin-signin/passkey/link"]) expect((await visitor().call(live(), path, { body: {} })).status, path).toBe(404);
     expect(adminHandler(live(), Date.now(), "203.0.113.1").routes.map((r) => `${r.method} ${r.path}`)).toEqual(["GET /api/admin/summary", "GET /api/admin/game", "POST /api/admin/game", "POST /api/admin/check", "POST /api/admin/unmatched", "POST /api/admin/signout-all", "POST /api/admin/sendback"]);
     const summary = (await (await signedInWith(live(), "nautilus", owner, "admin", visitor())).call(live(), "/api/admin/summary")).body;
     expect(summary.plays ?? []).toEqual([]);
