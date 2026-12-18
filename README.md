@@ -7,6 +7,8 @@ is the model for the three.js prompts.
 
 The money goes straight from the player's wallet to the creator's address. No server holds a key. nano133 takes no cut.
 
+**A live game of ours on this engine:** [Don't Tip the Raft](https://dont-tip-the-raft.nano133.workers.dev). It uses the same kit and takes real Nano.
+
 **What it is good for today:** a C++ project on Unreal Engine 5.9.0, built for the web on Windows. Epic calls the web
 target Experimental. A Blueprint-only project, another engine version and a build on macOS or Linux are not tested.
 
