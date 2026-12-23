@@ -12,9 +12,8 @@ The money goes straight from the player's wallet to the creator's address. No se
 **What it is good for today:** a C++ project on Unreal Engine 5.9.0, built for the web on Windows. Epic calls the web
 target Experimental. A Blueprint-only project, another engine version and a build on macOS or Linux are not tested.
 
-**A game controller** was checked with a stand-in (a script in place of the browser's pad) in Chrome 159 on a Mac, on
-this page with a web build of our raft game: it has the same input code, and the same plugin under an older name. Not
-checked: a new build of this starter's own game, Safari, and a real controller.
+**A game controller** was checked with a stand-in (a script in place of the browser's pad) in Chrome 159 on a Mac,
+with this starter's own web build. Not checked: Safari, and a real controller.
 
 **What went wrong while we built it, and each fix:** [`LEARNED.md`](LEARNED.md).
 
