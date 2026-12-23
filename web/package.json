@@ -18,7 +18,7 @@
     "check": "npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
-    "@nano133/nanoterra": "^0.31.0",
+    "@nano133/nanoterra": "^0.33.0",
     "@nano133/signin": "^0.5.2",
     "three": "0.186.1"
   },
