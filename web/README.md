@@ -54,7 +54,7 @@ npm install
 npm run game        # puts ../Packaged/Wasm (the engine's packaged build) into the local bucket: about a minute
 npm run up          # starts the game's server and keeps it running: it prints the address (http://127.0.0.1:8787)
 npm run down        # stops it
-npm run check       # the type checks, the tests and the build: run it before every commit (1 to 3 minutes)
+npm run check       # the type checks, the tests and the build: run it before a push or a deploy (1 to 3 minutes)
 ```
 
 The server prints its address as `http://127.0.0.1:8787` on Windows and as `http://localhost:8787` on a Mac. On
@@ -118,7 +118,7 @@ a rule: every player can type it.
 - The game holds the pointer while a player looks around. To turn the camera, click the canvas once, then send
   `mousemove` events with `movementX` to it.
 - A headless browser can refuse the pointer lock (the engine's page then marks the canvas `ue-lock-refused`), and the
-  game takes no mouse look. The keys work all the same. A test script can answer `requestPointerLock` itself, but
+  game takes no mouse look. The keys work all the same. A play script can answer `requestPointerLock` itself, but
   only before the page's own scripts run (Chrome: `Page.addScriptToEvaluateOnNewDocument`): the engine keeps the
   browser's original when it starts. The script must also answer `document.pointerLockElement` and send
   `pointerlockchange`. Say in the report that you did so.
@@ -208,7 +208,7 @@ that it put in the bucket. That file is on this computer only (git ignores `.wra
 needs it: keep it. The first `npm run deploy` asks if it may apply the database's tables ("About to apply 4
 migration(s)"): yes. For some minutes after an upload, `wrangler r2 bucket info` can still say `object_count: 0`: the
 bucket's counters are late, and the files are there. After `wrangler.jsonc` changed (the database's id, the build's
-name), run the check one more time before you save the file in the history.
+name), run the check one more time before a push.
 
 A change to the web side alone needs only `npm run deploy`: no engine build and no upload.
 
@@ -314,7 +314,11 @@ Good to know on this computer:
 | `test/listing.test.ts` | The listing file (`/nano-game.json`) by Nanoterra's rules, its two pictures, and that a real address keeps test mode. |
 | `test/scheme.test.ts` | The passkey scheme is the one of the first day: two fixed vectors. |
 
-Never weaken a test to make it pass. The kit's suites are the kit's rules about money and sign-in.
+Write a new test only when a fault can lose money, lose a player's progress, or open an account: a look, a layout,
+words, a sound or a new feature gets none. Never delete or weaken a money, sign-in, wallet-key or saved-data test to
+make a change pass. Those are all of `kit`, `api`, `admin`, `nanoterra` and `scheme`, and in `page` and `listing` the
+cases on the security policy and headers, `/admin`, the creator's address and test mode. When a change breaks any other
+test, delete it: do not repair it.
 
 **The tests name no game.** They take the game's name from `src/shared/game.ts`, the looks from `looks.json`, and the
 game's C++ from every `.cpp` and `.h` file under `../Source`. A game that copied this folder changes no test. What

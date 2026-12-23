@@ -51,7 +51,7 @@ npm install
 npm run game       # Packaged/Wasm into the local bucket
 npm run up         # the game's server, as a process of its own: it prints the address (http://127.0.0.1:8787)
 npm run down       # stops it
-npm run check      # typecheck + tests + build: run it before every commit. About 1 to 3 minutes: the tests are most of it.
+npm run check      # typecheck + tests + build: run it before a push or a deploy. About 1 to 3 minutes: the tests are most of it.
 npm run player -- --all   # a signed-in test player in the LOCAL database who owns every look (see "Try a look" in web/README.md)
 ```
 
@@ -96,7 +96,27 @@ npm run player -- --all   # a signed-in test player in the LOCAL database who ow
 - A file copied from a Mac with `tar` brings `._name` files, and the engine's build tool fails on them
   (`COPYFILE_DISABLE=1 tar --exclude '._*'`).
 - Local secrets go in `web/.dev.vars`. Git ignores it.
-- Test on a phone first (portrait and landscape), then a tablet, then a computer.
+- Phones come first: make a layout for a phone (portrait and landscape), then a tablet, then a computer.
+
+## Tests
+
+Write a test only when a fault can lose money, lose a player's progress, or open an account. A look, a layout, words,
+a sound or a new feature gets no test: play the game and look.
+
+- Before a push or a deploy: `npm run check` in `web/`, then play the path that you changed, one time.
+- Add no gate and no browser test script. At most, keep one short script that plays the game.
+- After a change to money, sign-in or saved data, one fresh reviewer (a person, or an assistant that did not write the
+  change) reads the diff.
+- Never delete or weaken a money, sign-in, wallet-key or saved-data test to make a change pass. That holds for a test
+  that you add, and for these in `web/test` (with `helpers.ts` and `wallet.ts`):
+  - all of `kit.test.ts`, `api.test.ts` and `admin.test.ts` (payments, late payments, owned looks, sessions, and who
+    opens `/admin`);
+  - all of `nanoterra.test.ts` (Sign in from Nanoterra) and `scheme.test.ts` (the address that a passkey gives; write
+    new vectors only when you put your own domain in the scheme, once, before the first passkey);
+  - in `page.test.ts`, the cases on the security policy, the security headers and the `/admin` page;
+  - in `listing.test.ts`, the cases on the security headers, the creator's address and test mode.
+- A change that breaks a test that guards none of the three: delete that test, do not repair it. The other cases of
+  `page.test.ts` and `listing.test.ts` (game files, the line of state, the pictures) are of this kind.
 
 ## In a game of your own
 
@@ -113,14 +133,15 @@ A creator's own game takes three folders of this repository: `Plugins/NanoPage`,
   hears `sheet=0`, and the game never starts again.
 - **The tests name no game.** They read the game's name from `web/src/shared/game.ts`, the looks from
   `web/looks.json`, and the game's C++ from every `.cpp` and `.h` file under `Source/`. So they pass in a game of any
-  name with no change to a test. When one fails after a copy, the game is wrong, not the test.
+  name with no change to a test. When a money or sign-in test fails after a copy, the game is wrong, not the test.
 - **What the tests ask of the game's C++:** that it reads the four words of the page's line (`body`, `hat`, `hatcolor`,
   `sheet`) and knows the four hat words; that it tells the page what it shows, as
   `"worn body=%s hat=%s hatcolor=%s sheet=%d"`; and that the page has a reader (`onGame`) for each line that the C++
   tells, and for no other. The readers are the kit's own (`onWorn`, `onBody`: the test reads them from the package's
   source in `node_modules`) and the ones in `web/src/client/bridge.ts`. The test takes every
   `TEXT("name key=value ...")` in the game's C++ for a line that the game tells: do not write a log line of that
-  shape.
+  shape. These cases only read
+  the source: when your game works and one of them fails, delete that case ("Tests").
 - **The `round` line is the raft game's own** (`result`, `seconds`, `crates`). Write the game's own line and its own
   reader in `bridge.ts`, or take both out.
   Keep `result=1` as "won": the page's `main.ts` reads it (the character waves).
@@ -172,7 +193,8 @@ only: no engine build.
 1. Add the word to the line in `web/src/shared/looks.ts` (`stateLine`), as `key=value` with no space in the value:
    after the kit's four words of a look, as the comment there shows. The whole line is at most 255 characters.
 2. Read it in `Source/NanoStarter/RaftLook.cpp` with `NanoPage::Word`, `NanoPage::Color` or `NanoPage::Flag`.
-3. Add it to `FRaftLook::Told()`, so the game says back what it shows, and to the test in `web/test/page.test.ts`.
+3. Add it to `FRaftLook::Told()`, so the game says back what it shows. A test of the old line in
+   `web/test/page.test.ts` then fails: delete that test ("Tests").
 
 **The game tells the page** (a fact that already happened):
 
@@ -278,8 +300,9 @@ the page how the actor moves.
 6. **The isolation headers** (`Cross-Origin-Opener-Policy`, `Cross-Origin-Embedder-Policy`): without them the engine
    does not start.
 7. **Test mode.** Do not change `TEST_MODE` or `RECEIVE_ADDRESS` unless the creator asks for exactly that.
-8. **The tests.** Never weaken a test to make it pass. The kit's conformance suites are the kit's rules; when one
-   fails, the game is wrong.
+8. **The money, sign-in, wallet-key and saved-data tests.** Never delete or weaken one to make a change pass
+   ("Tests", above). The kit's
+   conformance suites are the kit's rules; when one fails, the game is wrong.
 9. **Applied migrations.** Add a new file; never edit one that a live database has.
 
 ## Online
