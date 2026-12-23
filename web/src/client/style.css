@@ -70,6 +70,37 @@ body:not([data-cover="lifted"]) .shop-menu {
   outline-offset: 2px;
 }
 
+/* A controller moved the focus: the ring, also where the browser gives none (a press on a key that has the focus already). */
+html[data-n133-input="pad"] .shop-key:focus {
+  outline: 3px solid var(--shop-sun);
+  outline-offset: 3px;
+}
+
+/* A controller's pictures beside the keys (pad.ts): Start opens them; while they are open, B closes them. The kit shows a hint
+   with !important, so a rule that hides one needs it too, and more weight. */
+.shop-bar .n133-pad-hint {
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: rgba(8, 30, 50, 0.72);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+html[data-bar] .shop-bar .n133-pad-hint.shop-pad-open,
+html:not([data-bar]) .shop-bar .n133-pad-hint.shop-pad-close {
+  display: none !important;
+}
+
+/* On an upright phone a signed-in player's keys take the whole width: the picture goes under them. */
+@media (max-width: 480px) {
+  .shop-bar .n133-pad-hint {
+    position: absolute;
+    top: 56px;
+    left: 0;
+  }
+}
+
 .shop-key-wide {
   width: 100%;
   background: var(--shop-sea);

@@ -22,7 +22,7 @@ may be copied there.**
 | `pc/` | `build.ps1` (the builds), `setup.ps1` (the programs), `ssh.ps1` (optional: SSH for a helper on another computer). |
 | `web/` | The Worker and the page's shop. Its own README says how it fits together. |
 | `web/looks.json` | The looks: `id`, `name`, `priceUsd`, `change` (`body`, optional `hat` and `hatColor`). A hat is one of the kit's four words: `cap`, `beanie`, `crown`, `tophat`. |
-| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `bridge.ts` (the reader of the one line that is this game's own, `round`), `body.ts` (starts the kit's character with the two numbers for this game's hats), `admin.ts` (the admin's panel). The page's half of the bridge is the kit's (`@nano133/nanoterra/engine`, `/engine/body`): see "The bridge". |
+| `web/src/client/` | The page: `main.ts` (the keys over the canvas, the sheets), `pad.ts` (a game controller on those keys and sheets), `bridge.ts` (the reader of the one line that is this game's own, `round`), `body.ts` (starts the kit's character with the two numbers for this game's hats), `admin.ts` (the admin's panel). The page's half of the bridge is the kit's (`@nano133/nanoterra/engine`, `/engine/body`): see "The bridge". |
 | `web/src/worker/` | The server. See "Never change". The shop, both sign-ins and the admin **are the package's**: these files only set them up on this game's tables and settings. |
 | `web/src/shared/` | Code for both sides: the looks and the line of state (`looks.ts`), the game's name and its switch for the character (`game.ts`), the security headers (`security.ts`), the passkey scheme (`scheme.ts`: the owner's passkeys for `/admin`; set the game's own domain in it once, before the first passkey, then never edit it). |
 | `web/migrations/` | The database tables. Add a new numbered file; never edit an applied one. |
@@ -194,6 +194,27 @@ The rules, which are about money and fairness:
   threads stops the game. Keep the buffers and flags of `NanoPage.cpp` as they are.
 - The engine's own `window.ueExec` runs any console command, and Epic leaves it out of a Shipping build. Do not use it
   and do not add a channel like it.
+
+## A game controller
+
+Two programs read the same controller: the engine in play, and the page (the kit's `listenPad`, `web/src/client/pad.ts`)
+for its keys and its sheets.
+
+- **In the game**, use the engine's own input. `RaftCharacter.cpp` maps it with Enhanced Input: `EKeys::Gamepad_LeftX`
+  and `Gamepad_LeftY` walk, `Gamepad_RightX` and `Gamepad_RightY` turn the camera, `Gamepad_FaceButton_Bottom` jumps
+  (A on an Xbox pad, the cross on a PlayStation one).
+- **While the page's line says `sheet=1`, act on no button and no stick.** The engine still reads the controller then:
+  the player moves the focus with it. The starter pauses the game (`SetGamePaused` in `RaftGameMode.cpp`), and a
+  paused game hears no action.
+- **The press that closes a sheet is not the game's.** The engine hears it too, a few frames after the page. So the
+  page says `sheet=0` only when the button is up again, and a tenth of a second later (`watchSheets` in `pad.ts`). The
+  game needs no check of its own. Keep `watchSheets`: without it, 8 of 10 presses of A on the Shop's close key also
+  made the character jump; with it, none of 8.
+- **`Start` is the page's.** It opens the keys at the top, and the game waits (`sheet=1`). Give it no use in the game.
+- **A screen that you add over the game is a sheet too.** Call `sheetOpened({ root, back })` of
+  `@nano133/nanoterra/input` when it shows, and the function that it gives when it goes. Then a controller moves in
+  it, B closes it, and the game waits: the page counts the sheets (`sheetsOpen`), and no flag of yours is needed.
+- A browser shows a controller to a page only after a press on it. Say "press a button", never "move the stick".
 
 ## The player's character
 

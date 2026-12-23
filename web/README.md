@@ -108,6 +108,9 @@ a rule: every player can type it.
 ### For a browser that a program drives
 
 - `<body data-cover="lifted">`: the game shows (the engine's loading cover is gone).
+- `<html data-bar="1">`: a controller's Start opened the page's keys, and the game waits. `<html data-n133-input="pad">`:
+  the controller was the last input (the kit sets it). A program has no controller: put one mapped pad in place of
+  `navigator.getGamepads` before the page loads, then dispatch `gamepadconnected`.
 - `<html data-game-worn>`, `<html data-game-round>`, `<html data-game-body>`: the newest line of each name that the game
   told the page, as JSON.
 - The page's own keys are in `#shop-ui`, with the class `shop-key`. The kit's sheets have the kit's own classes

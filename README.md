@@ -12,6 +12,10 @@ The money goes straight from the player's wallet to the creator's address. No se
 **What it is good for today:** a C++ project on Unreal Engine 5.9.0, built for the web on Windows. Epic calls the web
 target Experimental. A Blueprint-only project, another engine version and a build on macOS or Linux are not tested.
 
+**A game controller** was checked with a stand-in (a script in place of the browser's pad) in Chrome 159 on a Mac, on
+this page with a web build of our raft game: it has the same input code, and the same plugin under an older name. Not
+checked: a new build of this starter's own game, Safari, and a real controller.
+
 **What went wrong while we built it, and each fix:** [`LEARNED.md`](LEARNED.md).
 
 ## How it fits together
@@ -67,6 +71,12 @@ Two rules keep this safe, and the code comments say why:
 
 The game thread is a Worker in the browser, and the page is on the main thread. A call that waits across the two stops
 the game. So each side writes into a buffer in the game's memory and sets a flag, and the other side reads it.
+
+**A game controller** works. In play the engine reads it (Enhanced Input, `RaftCharacter.cpp`: the left stick walks,
+the right stick turns the camera, A jumps). On the page the kit reads it (`web/src/client/pad.ts`): Start opens the
+keys at the top and the game waits, the D-pad or the left stick moves along them, A presses one, and B goes back, in
+the shop and the sign-in too. The press that closes a sheet does not act in the game: the page says `sheet=0` when the
+button is up again (`AGENTS.md`, "A game controller").
 
 **Where each half is.** The game's half is this repository's plugin, `Plugins/NanoPage` (C++). The page's half is in
 the kit (this path since its 0.25.0): `@nano133/nanoterra/engine` (the lines) and `@nano133/nanoterra/engine/body` (the player's
