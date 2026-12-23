@@ -29,7 +29,9 @@ the page
 
 **Why the page is not in this folder's build.** The game's page is Epic's own `index.html`, a file of the packaged
 build. The Worker reads it from the bucket and adds two lines to it (`HTMLRewriter`): the shop's stylesheet and the
-shop's script. So a new engine build needs no change here, and this folder's build never needs the engine.
+shop's script. So a new engine build needs no change here, and this folder's build never needs the engine. On an iPhone
+and an iPad the Worker also gives the engine `-WebGPUFrameGate=1` (`IOS_ARGS` in `src/worker/game.ts`): with the
+engine's default the view jitters in a camera turn.
 
 **Why a bucket.** The `.wasm` file is about 146 MB (27 MB as Brotli). A Worker's static files may be 25 MiB each. The
 build goes in R2, in a folder for each build, and `GAME_BUILD` in `wrangler.jsonc` names the folder that players get.

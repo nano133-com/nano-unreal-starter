@@ -9,7 +9,8 @@
 //   - Cache-Control no-cache: the engine's service worker keeps each file by its hash, so every address must ask again.
 //
 // The engine's page is not changed on disk. The Worker adds two lines to it as it goes out (the shop's stylesheet and
-// script) and a nonce on the page's own inline blocks, so the policy can stay strict. A new shop needs no new engine build.
+// script) and a nonce on the page's own inline blocks, so the policy can stay strict. It also sets one engine argument for
+// an iPhone and an iPad (IOS_ARGS). A new shop needs no new engine build.
 
 import { ISOLATION, securityHeaders } from "../shared/security";
 import { gameBuild, type Env } from "./env";
@@ -76,6 +77,14 @@ const nonceText = () => btoa(String.fromCharCode(...crypto.getRandomValues(new U
 /** What the Worker adds to the engine's page: the shop's stylesheet and script. Their files are the build's (dist/client/shop). */
 const SHOP_TAGS = '<link rel="stylesheet" href="/shop/shop.css"><script type="module" src="/shop/shop.js"></script>';
 
+/**
+ * The engine's arguments on an iPhone and an iPad (the engine page's setting "ue-args-ios"): draw inside
+ * requestAnimationFrame. By default (gate 2) the engine's WebGPU work waits for a timer after the screen's update, and
+ * Safari then loses some of the pictures: the view jitters in a camera turn. With gate 1 the work runs in the update itself.
+ * Checked by eye in Don't Tip the Raft on an iPad Air 13 (M3, iPadOS 27.3.1): gate 2 jitters, gate 1 is smooth.
+ */
+const IOS_ARGS = "-WebGPUFrameGate=1";
+
 /** The engine's page, with the shop in it and the security headers of a page. */
 async function page(env: Env, key: string, method: string): Promise<Response> {
   const object = await env.GAME.get(key);
@@ -87,6 +96,7 @@ async function page(env: Env, key: string, method: string): Promise<Response> {
     // The page's own inline blocks: a nonce on each, so the policy needs no 'unsafe-inline'. A script with a src is covered by 'self'.
     .on("script:not([src])", { element: (e) => void e.setAttribute("nonce", nonce) })
     .on("style", { element: (e) => void e.setAttribute("nonce", nonce) })
+    .on('meta[name="ue-args-ios"]', { element: (e) => void e.setAttribute("content", `${e.getAttribute("content") ?? ""} ${IOS_ARGS}`.trim()) })
     .on("head", { element: (e) => void e.append(SHOP_TAGS, { html: true }) })
     .transform(new Response(object.body, { headers }));
   return method === "HEAD" ? new Response(null, { status: 200, headers: out.headers }) : out;

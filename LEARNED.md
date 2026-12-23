@@ -61,6 +61,7 @@ The web target uses the engine's mobile renderer on WebGPU.
 | The sun pointed nearly straight down in every build, and every upright side was dark. | `SpawnActor` multiplies the given turn with the light actor's own turn (pitch -46). The game gave -50 and got about -96. | Set the turn again after the spawn. A second helper with no history found it, from the length of the shadows in its own pictures. |
 | The first correction of the sun did nothing, and cost a 19-minute build. | `SetActorRotation` ran before the light was movable. The engine refuses such a turn, and a Shipping build prints nothing. | `SetMobility(Movable)` first, then `SetWorldRotation`. Decide before a build what the picture must show, then compare. |
 | The character was ink from head to foot. | The hull's triangles went the wrong way round. Our reasoning about the engine's front face was wrong. | One constant on the page, which builds in a second. |
+| The view jittered in a camera turn on an iPad. A smaller canvas did not help. | The engine's default (`-WebGPUFrameGate=2`) draws in a timer after the screen's update, and Safari loses some of the pictures. | `-WebGPUFrameGate=1` in the page's `ue-args-ios` setting: the Worker adds it (`IOS_ARGS` in `web/src/worker/game.ts`). It needs no new build. |
 | The ink line was two times too wide. | The engine's canvas has the CSS size, not the screen's pixels. The page had multiplied by the device's pixel ratio. | Ask the canvas for its own size. |
 
 ## The page and its security policy
