@@ -9,8 +9,8 @@
 //   - Cache-Control no-cache: the engine's service worker keeps each file by its hash, so every address must ask again.
 //
 // The engine's page is not changed on disk. The Worker adds two lines to it as it goes out (the shop's stylesheet and
-// script) and a nonce on the page's own inline blocks, so the policy can stay strict. It also sets one engine argument for
-// an iPhone and an iPad (IOS_ARGS). A new shop needs no new engine build.
+// script) and a nonce on the page's own inline blocks, so the policy can stay strict. It also sets three
+// things that the engine reads from its page (MAX_DPR, NO_FRAME_CAP, IOS_ARGS). A new shop needs no new engine build.
 
 import { ISOLATION, securityHeaders } from "../shared/security";
 import { gameBuild, type Env } from "./env";
@@ -78,6 +78,23 @@ const nonceText = () => btoa(String.fromCharCode(...crypto.getRandomValues(new U
 const SHOP_TAGS = '<link rel="stylesheet" href="/shop/shop.css"><script type="module" src="/shop/shop.js"></script>';
 
 /**
+ * The most device pixels in one CSS pixel that the engine draws (the engine page's setting "ue-max-dpr"). The engine's own
+ * value is 1, and a dense screen then shows a soft picture. Two is the density of most laptops and phones; the page takes the
+ * device's own when it is less. Two is up to four times the pixels of one: a game that is too heavy for that sets "1" here.
+ */
+const MAX_DPR = "2";
+
+/**
+ * The engine's frame cap, off. The page measures the screen's rate (window.ueDisplayHz) and the engine takes it as t.MaxFPS.
+ * With the cap, the engine sleeps on its own timer: its frames start out of step with the screen's, some screen frames show the
+ * same picture again, and the camera jumps. With no cap, the WebGPU executor paces the engine, at most one picture for each
+ * screen frame. Measured in Don't Tip the Raft on a 60 Hz page: 53-54 pictures a second with the cap, 60 without. The cost is
+ * about 60-80 ms more input delay on a device that is faster than its screen. A game that needs the shortest delay more than an
+ * even camera takes this line out of the page (below). The page's own measure still runs; the engine reads 0.
+ */
+const NO_FRAME_CAP = "Object.defineProperty(window,'ueDisplayHz',{configurable:true,get:()=>0,set(){}});";
+
+/**
  * The engine's arguments on an iPhone and an iPad (the engine page's setting "ue-args-ios"): draw inside
  * requestAnimationFrame. By default (gate 2) the engine's WebGPU work waits for a timer after the screen's update, and
  * Safari then loses some of the pictures: the view jitters in a camera turn. With gate 1 the work runs in the update itself.
@@ -96,8 +113,10 @@ async function page(env: Env, key: string, method: string): Promise<Response> {
     // The page's own inline blocks: a nonce on each, so the policy needs no 'unsafe-inline'. A script with a src is covered by 'self'.
     .on("script:not([src])", { element: (e) => void e.setAttribute("nonce", nonce) })
     .on("style", { element: (e) => void e.setAttribute("nonce", nonce) })
+    .on('meta[name="ue-max-dpr"]', { element: (e) => void e.setAttribute("content", MAX_DPR) })
     .on('meta[name="ue-args-ios"]', { element: (e) => void e.setAttribute("content", `${e.getAttribute("content") ?? ""} ${IOS_ARGS}`.trim()) })
-    .on("head", { element: (e) => void e.append(SHOP_TAGS, { html: true }) })
+    // The frame cap's script runs before the page's own measure ends: that writes ueDisplayHz only after some screen frames.
+    .on("head", { element: (e) => void e.append(`<script nonce="${nonce}">${NO_FRAME_CAP}</script>` + SHOP_TAGS, { html: true }) })
     .transform(new Response(object.body, { headers }));
   return method === "HEAD" ? new Response(null, { status: 200, headers: out.headers }) : out;
 }

@@ -62,6 +62,8 @@ The web target uses the engine's mobile renderer on WebGPU.
 | The first correction of the sun did nothing, and cost a 19-minute build. | `SetActorRotation` ran before the light was movable. The engine refuses such a turn, and a Shipping build prints nothing. | `SetMobility(Movable)` first, then `SetWorldRotation`. Decide before a build what the picture must show, then compare. |
 | The character was ink from head to foot. | The hull's triangles went the wrong way round. Our reasoning about the engine's front face was wrong. | One constant on the page, which builds in a second. |
 | The view jittered in a camera turn on an iPad. A smaller canvas did not help. | The engine's default (`-WebGPUFrameGate=2`) draws in a timer after the screen's update, and Safari loses some of the pictures. | `-WebGPUFrameGate=1` in the page's `ue-args-ios` setting: the Worker adds it (`IOS_ARGS` in `web/src/worker/game.ts`). It needs no new build. |
+| The camera jumped, and a 60 Hz screen got 53 to 54 pictures a second. | The engine takes the screen's rate as its frame cap and sleeps on its own timer, out of step with the screen. | No cap: the page's `ueDisplayHz` reads 0 (`NO_FRAME_CAP` in `web/src/worker/game.ts`), and WebGPU paces the engine. It adds about 60-80 ms of input delay. |
+| The picture was soft on a dense screen. | The engine's page draws one pixel for each CSS pixel (`ue-max-dpr` is 1). | The Worker sets `ue-max-dpr` to 2 (`MAX_DPR`). |
 | The ink line was two times too wide. | The engine's canvas has the CSS size, not the screen's pixels. The page had multiplied by the device's pixel ratio. | Ask the canvas for its own size. |
 
 ## The page and its security policy
