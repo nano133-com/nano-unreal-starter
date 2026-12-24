@@ -111,6 +111,8 @@ a sound or a new feature gets no test: play the game and look.
   that you add, and for these in `web/test` (with `helpers.ts` and `wallet.ts`):
   - all of `kit.test.ts`, `api.test.ts` and `admin.test.ts` (payments, late payments, owned looks, sessions, and who
     opens `/admin`);
+  - all of `purchases.test.ts` (a payment is found after the buyer closed the page; a new migration keeps every
+    purchase);
   - all of `nanoterra.test.ts` (Sign in from Nanoterra) and `scheme.test.ts` (the address that a passkey gives; write
     new vectors only when you put your own domain in the scheme, once, before the first passkey);
   - in `page.test.ts`, the cases on the security policy, the security headers and the `/admin` page;

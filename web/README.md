@@ -307,6 +307,7 @@ Good to know on this computer:
 |---|---|
 | `test/kit.test.ts` | The kit's own money rules and the store rules of the player's sign-in and of the admin's, run on this game's D1 tables. |
 | `test/api.test.ts` | The API: a visitor, another site, a signed-in player; test mode has no address; a paid order gives the look once. |
+| `test/purchases.test.ts` | A payment is found after the buyer closed the page, and a new migration keeps every purchase. |
 | `test/page.test.ts` | The isolation headers, the security policy, each kind of game file read, the lines of the bridge, and the admin's page. |
 | `test/admin.test.ts` | The kit's admin rules on this Worker: its conformance suite, its sign-in chain contract and its store contract. |
 | `test/body.test.ts` | The body's bytes as the game reads them, and the pose: each vertex is where three.js itself puts it, for five bodies. The bytes are the kit's (`@nano133/nanoterra/engine/body`); the test proves that the kit and this plugin agree on the sizes and on the length of a line. |
@@ -316,7 +317,7 @@ Good to know on this computer:
 
 Write a new test only when a fault can lose money, lose a player's progress, or open an account: a look, a layout,
 words, a sound or a new feature gets none. Never delete or weaken a money, sign-in, wallet-key or saved-data test to
-make a change pass. Those are all of `kit`, `api`, `admin`, `nanoterra` and `scheme`, and in `page` and `listing` the
+make a change pass. Those are all of `kit`, `api`, `admin`, `purchases`, `nanoterra` and `scheme`, and in `page` and `listing` the
 cases on the security policy and headers, `/admin`, the creator's address and test mode. When a change breaks any other
 test, delete it: do not repair it.
 

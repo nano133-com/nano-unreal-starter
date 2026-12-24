@@ -1,9 +1,10 @@
 // Test helpers. No real network and no real money: a real D1 database (SQLite in workerd, through Miniflare) with this
-// game's own migrations, a small fake browser that keeps cookies, and keys made in each test run (never a real wallet).
+// game's own migrations, a small fake browser that keeps cookies, a mock Nano node on 127.0.0.1, and keys made in each test run (never a real wallet).
 // The shape is the nano133 game starter's test/helpers.ts.
 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { eddsa } from "@noble/curves/abstract/edwards.js";
 import { blake2b } from "@noble/hashes/blake2.js";
@@ -14,17 +15,22 @@ import { SESSION_DAYS } from "@nano133/nanoterra/player-signin";
 import type { Env } from "../src/worker/env";
 import { handleApi } from "../src/worker/index";
 
-/** A fresh, empty D1 database with the game's tables: every file of migrations/, in order. */
-export async function makeDb(): Promise<{ db: D1Database; close: () => Promise<void> }> {
+/** Runs files of migrations/ on a database, in the order given. */
+export async function migrate(db: D1Database, files: string[]): Promise<void> {
+  for (const file of files) {
+    const sql = readFileSync(`migrations/${file}`, "utf8").replace(/--[^\n]*/g, "");
+    for (const stmt of sql.split(";")) if (stmt.trim()) await db.prepare(stmt).run();
+  }
+}
+
+/** A fresh D1 database with the game's tables: every file of migrations/, in order (or only the files given). */
+export async function makeDb(files: string[] = readdirSync("migrations").sort()): Promise<{ db: D1Database; close: () => Promise<void> }> {
   // Miniflare 5 (the one in wrangler 4.149) reads its older option form through convertV4MiniflareOptions.
   const mf = new Miniflare(
     convertV4MiniflareOptions({ modules: true, compatibilityDate: "2026-10-01", script: "export default { fetch() { return new Response('') } }", d1Databases: { DB: `test-${randomUUID()}` } }),
   );
   const db = (await mf.getD1Database("DB")) as unknown as D1Database;
-  for (const file of readdirSync("migrations").sort()) {
-    const sql = readFileSync(`migrations/${file}`, "utf8").replace(/--[^\n]*/g, "");
-    for (const stmt of sql.split(";")) if (stmt.trim()) await db.prepare(stmt).run();
-  }
+  await migrate(db, files);
   return { db, close: () => mf.dispose() };
 }
 
@@ -118,5 +124,48 @@ export class Browser {
     }
     const text = await res.text();
     return { status: res.status, body: text ? JSON.parse(text) : null, res };
+  }
+}
+
+// ---- a mock Nano node ----
+
+export type Send = { hash: string; from: string; to: string; amount: string; seenMs: number; confirmed: boolean };
+
+export const hash64 = () => randomBytes(32).toString("hex").toUpperCase();
+
+/** A Nano node on 127.0.0.1 where every payment of `sends` still waits to be received. It answers receivable, account_history and block_info. */
+export class MockNode {
+  url = "";
+  sends: Send[] = [];
+  private server = createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify(this.answer(JSON.parse(body || "{}"))));
+    });
+  });
+
+  async start() {
+    await new Promise<void>((ok) => this.server.listen(0, "127.0.0.1", ok));
+    const addr = this.server.address();
+    this.url = `http://127.0.0.1:${typeof addr === "object" && addr ? addr.port : 0}`;
+    return this;
+  }
+
+  stop() {
+    return new Promise<void>((ok) => this.server.close(() => ok()));
+  }
+
+  private answer(call: Record<string, string>): unknown {
+    if (call.action === "receivable") {
+      const list = this.sends.filter((s) => s.to === call.account);
+      return { blocks: list.length ? Object.fromEntries(list.map((s) => [s.hash, { amount: s.amount, source: s.from }])) : "" };
+    }
+    // Nothing was received yet, so the address has no history.
+    if (call.action === "account_history") return { error: "Account not found" };
+    const s = this.sends.find((x) => x.hash === call.hash);
+    if (!s) return { error: "Block not found" };
+    return { block_account: s.from, amount: s.amount, local_timestamp: String(Math.floor(s.seenMs / 1000)), confirmed: String(s.confirmed), subtype: "send", contents: { link_as_account: s.to } };
   }
 }
