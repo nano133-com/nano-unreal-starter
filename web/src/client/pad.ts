@@ -8,7 +8,7 @@
 //
 // The buttons are named by their place: "South" is A on an Xbox pad, "East" is B.
 
-import { listenPad, onSheets, padHint, sheetOpened, sheetsOpen } from "@nano133/nanoterra/input";
+import { listenPad, padHint, sheetOpened } from "@nano133/nanoterra/input";
 
 export type PadHooks = {
   /** The keys at the top of the screen, and the one that has the focus first. */
@@ -55,39 +55,4 @@ export function mountPad(hooks: PadHooks): () => void {
     if (button === "Start" && document.body.dataset.cover === "lifted") openBar();
   });
   return closeBar;
-}
-
-/** How long the engine may take to hear a press that the page has heard already, in milliseconds. */
-const ENGINE_LATE = 100;
-/** A button that never goes up (a broken trigger) must not hold the game for ever. */
-const LONGEST_WAIT = 2000;
-
-/**
- * Says whether the game waits, and calls `changed` when that may be another answer: a sheet opened or closed. The page and the engine read the same
- * controller, so the press that closes a sheet reaches the engine too, a few frames later: the A on the Shop's close key made the character jump. So
- * after such a press the game waits until the button is up, and ENGINE_LATE more. After a finger or a key it goes on at once.
- */
-export function watchSheets(changed: () => void): () => boolean {
-  let waits = false;
-  const buttons = () => navigator.getGamepads().flatMap((pad) => pad?.buttons.map((b, i) => (b.pressed ? `${pad.index}/${i}` : "")) ?? []);
-  onSheets(() => {
-    if (sheetsOpen() > 0) {
-      waits = true;
-      return changed();
-    }
-    const held = buttons().filter(Boolean);
-    const closed = performance.now();
-    let up = held.length ? 0 : closed - ENGINE_LATE;
-    const look = () => {
-      // Another sheet opened: its own close looks again.
-      if (sheetsOpen() > 0) return;
-      const now = performance.now();
-      if (!up && !buttons().some((b) => held.includes(b))) up = now;
-      if ((!up || now - up < ENGINE_LATE) && now - closed < LONGEST_WAIT) return void requestAnimationFrame(look);
-      waits = false;
-      changed();
-    };
-    look();
-  });
-  return () => waits;
 }

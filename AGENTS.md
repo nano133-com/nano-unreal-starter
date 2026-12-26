@@ -231,9 +231,9 @@ for its keys and its sheets.
   the player moves the focus with it. The starter pauses the game (`SetGamePaused` in `RaftGameMode.cpp`), and a
   paused game hears no action.
 - **The press that closes a sheet is not the game's.** The engine hears it too, a few frames after the page. So the
-  page says `sheet=0` only when the button is up again, and a tenth of a second later (`watchSheets` in `pad.ts`). The
-  game needs no check of its own. Keep `watchSheets`: without it, 8 of 10 presses of A on the Shop's close key also
-  made the character jump; with it, none of 8.
+  page says `sheet=0` only when the button is up again, and a tenth of a second later (the kit's `gameWaits()`, which
+  `main.ts` sends to the game). The game needs no check of its own. Keep it: without it, 8 of 10 presses of A on the
+  Shop's close key also made the character jump; with it, none of 8.
 - **`Start` is the page's.** It opens the keys at the top, and the game waits (`sheet=1`). Give it no use in the game.
 - **A screen that you add over the game is a sheet too.** Call `sheetOpened({ root, back })` of
   `@nano133/nanoterra/input` when it shows, and the function that it gives when it goes. Then a controller moves in
