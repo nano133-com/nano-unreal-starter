@@ -92,7 +92,7 @@ The web target uses the engine's mobile renderer on WebGPU.
 
 | What happened | The cause | The fix |
 |---|---|---|
-| `wrangler deploy` ended with a red ERROR and exit code 1 after it had deployed. | The account had no timed job left (5 cron triggers on Workers Free). The Worker went live; only the timed job did not. | Read the whole output: "partially updated" is not "failed". Write `"crons": []` and deploy again. |
+| `wrangler deploy` ended with a red ERROR and exit code 1 after it had deployed. | The account had no timed job left (5 cron triggers on Workers Free). The Worker went live; only the timed job did not. | Read the whole output: "partially updated" is not "failed". Write `"crons": []` and deploy again. A late payment then counts only if somebody opens the game within 75 minutes of the order. A game made from an older copy of this starter needs `shop.touch` first: kit 0.33.0 or later, and `web/src/worker/index.ts` as in this starter. |
 | `wrangler whoami` ended with exit code 0 when nobody was signed in. | It reports with words, not with its exit code. It also offers `wrangler deploy --temporary`. | Read its words. Never use `--temporary`: it puts the game in an account that is not yours. |
 | The bucket showed 0 files five minutes after an upload of 55. | The bucket's counters are late. | Nothing. The live game loads the files. |
 | A failed deploy printed the account's id two times. | The id is in the error's address and in its link. | Mask an email address and a 32-digit id before a command's output goes into a file. |

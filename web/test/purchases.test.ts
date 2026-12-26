@@ -8,7 +8,7 @@ import looks from "../looks.json";
 import type { Env } from "../src/worker/env";
 import worker from "../src/worker/index";
 import { shopOf } from "../src/worker/player";
-import { Browser, createSession, hash64, makeDb, migrate, MockNode, testAccount } from "./helpers";
+import { Browser, createSession, hash64, makeDb, migrate, MockNode, ORIGIN, testAccount } from "./helpers";
 
 const PAID = looks.find((l) => l.priceUsd > 0)!;
 
@@ -42,6 +42,32 @@ describe("a player who paid and closed the page", () => {
     const work: Promise<unknown>[] = [];
     const ctx = { waitUntil: (p: Promise<unknown>) => void work.push(p), passThroughOnException: () => {} } as unknown as ExecutionContext;
     await worker.scheduled({} as ScheduledController, env, ctx);
+    await Promise.all(work);
+
+    expect(await shopOf(env).owned(buyer)).toEqual([PAID.id]);
+  });
+
+  it("gets the look when anybody next opens the game, with no timed job", async () => {
+    const { db, close } = await makeDb();
+    const node = await new MockNode().start();
+    onTestFinished(async () => {
+      await node.stop();
+      await close();
+    });
+    const payee = testAccount().address;
+    const buyer = testAccount().address;
+    const env = { DB: db, RECEIVE_ADDRESS: payee, TEST_MODE: "off", NANO_NODES: node.url } as Env;
+    await shopOf(env).store.saveRate({ usd: 1, sources: ["test"], at: Date.now() });
+    const browser = new Browser();
+    browser.jar.set("session", await createSession(db, buyer, Date.now(), "wallet"));
+    const order = await browser.call(env, "/api/orders", { body: { lookId: PAID.id } });
+    expect(order.status).toBe(201);
+    node.sends.push({ hash: hash64(), from: buyer, to: payee, amount: order.body.amount, seenMs: Date.now(), confirmed: true });
+
+    // A visitor opens the game. Cloudflare is sure to finish only the background work that was handed to waitUntil.
+    const work: Promise<unknown>[] = [];
+    const ctx = { waitUntil: (p: Promise<unknown>) => void work.push(p), passThroughOnException: () => {} } as unknown as ExecutionContext;
+    await worker.fetch(new Request(`${ORIGIN}/api/me`), env, ctx);
     await Promise.all(work);
 
     expect(await shopOf(env).owned(buyer)).toEqual([PAID.id]);

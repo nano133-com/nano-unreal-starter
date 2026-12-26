@@ -42,7 +42,7 @@ export function listing(env: Env, req: Request) {
   };
 }
 
-export async function handleApi(req: Request, env: Env, now = Date.now()): Promise<Response> {
+export async function handleApi(req: Request, env: Env, now = Date.now(), ctx?: Pick<ExecutionContext, "waitUntil">): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
   const ip = visitorIp(req);
@@ -98,6 +98,9 @@ export async function handleApi(req: Request, env: Env, now = Date.now()): Promi
   if (order) return order;
 
   if (method === "GET" && path === "/api/me") {
+    // Each page load also asks for a payment scan in the background, so a player who paid and closed the page is found when anyone next opens the
+    // game. It matters with no timed job ("crons": [] in wrangler.jsonc). The kit keeps it small: one in 30 seconds, and none while no order waits.
+    void shop.touch(ctx);
     const session = await signin.session(req);
     if (!session) return json({ address: null, owned: [], admin: false });
     // A player who signed in from Nanoterra: the name and the character that Nanoterra sent. `look` is the five colours;
@@ -129,7 +132,7 @@ async function cleanUp(db: D1Database, now: number) {
 }
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const path = new URL(req.url).pathname;
     try {
       // Sign in from Nanoterra: the kit's four routes (src/worker/nanoterra.ts), with their own policy on every page.
@@ -141,7 +144,7 @@ export default {
       if (path === "/nano-game.json" && (req.method === "GET" || req.method === "HEAD")) {
         return secure(json(listing(env, req), 200, { "Cache-Control": "public, max-age=60" }), false);
       }
-      if (path.startsWith("/api/")) return secure(await handleApi(req, env), true);
+      if (path.startsWith("/api/")) return secure(await handleApi(req, env, undefined, ctx), true);
       // The admin's page. The bucket has no such file, and Cloudflare's static files answer only an exact file name (/admin/admin.js), so this
       // Worker answers the page's own address.
       if (path === ADMIN_PATH) return adminPage(req);

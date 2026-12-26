@@ -31,8 +31,8 @@
   ],
 
   // Every 10 minutes: look for a payment that arrived after the player closed the pay screen, and clean old rows.
-  // (The Workers Free plan gives an account 5 of these. With none left, write "crons": [] and use the key
-  // "Check payments" in the admin's Sales tab.)
+  // (The Workers Free plan gives an account 5 of these. With none left, write "crons": []: a late payment then
+  // counts only if somebody opens the game (shop.touch in /api/me) within 75 minutes of the order's start.)
   "triggers": { "crons": ["*/10 * * * *"] },
 
   "vars": {

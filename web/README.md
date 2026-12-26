@@ -215,7 +215,9 @@ A change to the web side alone needs only `npm run deploy`: no engine build and 
 The game works on the free `workers.dev` address. The Workers Free plan gives an account 5 timed jobs (cron triggers).
 With none left, the deploy says so after it deployed the Worker: a red `ERROR` (code 10072) near its end, then one
 line about a log file, and exit code 1. The game is online all the same. Write `"crons": []` in `wrangler.jsonc` (and
-correct the comment above it), deploy again, and use "Check payments" in the admin's Sales tab.
+correct the comment above it) and deploy again. A payment is then found while the pay screen is open, when anyone opens
+the game, and by "Check payments" in the admin's Sales tab. Each works only until 75 minutes after the order started:
+after that the player gets no look, and you send the money back by hand. A game that sells keeps a timed job when it can.
 
 To check the live game: `/api/config` must say `"testMode": true` and the page must show the red "Test mode" mark
 until the creator turns test mode off. The pay screen opens only for a signed-in player, and `npm run player` makes a
