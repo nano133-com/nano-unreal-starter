@@ -343,10 +343,10 @@ describe("what only this game's wiring decides", () => {
 
   it("the admin has no part that this game did not turn on: no NanChat, no plays", async () => {
     const visitor = () => new Browser(ORIGIN, { "CF-Connecting-IP": from() });
-    // NanChat's text cannot name the admin: the kit refuses it for the admin, and the player's sign-in still has it.
+    // NanChat never opens the admin, and a game that names no wallet app does not offer it to players either.
     const nanchat = await visitor().call(live(), "/api/admin-signin/start", { body: { way: "nanchat" } });
     expect(nanchat.status).toBe(400);
-    expect((await visitor().call(live(), "/api/signin/start", { body: { way: "nanchat" } })).status).toBe(200);
+    expect((await visitor().call(live(), "/api/signin/start", { body: { way: "nanchat" } })).status).toBe(400);
     expect(adminHandler(live(), Date.now(), "203.0.113.1").routes.map((r) => `${r.method} ${r.path}`)).toEqual(["GET /api/admin/summary", "GET /api/admin/game", "POST /api/admin/game", "POST /api/admin/check", "POST /api/admin/unmatched", "POST /api/admin/signout-all", "POST /api/admin/sendback"]);
     const summary = (await (await signedInWith(live(), "nautilus", owner, "admin", visitor())).call(live(), "/api/admin/summary")).body;
     expect(summary.plays ?? []).toEqual([]);

@@ -11,7 +11,7 @@ import { createShop, turnstileCheck, type Shop } from "@nano133/nanoterra/shop/w
 import looks from "../../looks.json" with { type: "json" };
 import { receiveAddress, type Env } from "./env";
 
-/** The player's sign-in: the three wallet apps, on /api/signin and /api/signout, with the session cookie `session`. No passkey for now. */
+/** The player's sign-in: Berry Wallet and Nautilus, on /api/signin and /api/signout, with the session cookie `session`. No passkey for now. */
 export function playerSignin(env: Env, now = Date.now()): PlayerSignin {
   return createPlayerSignin({
     store: createD1PlayerSignin(env.DB),

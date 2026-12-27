@@ -201,7 +201,7 @@ function closeMenu() {
   accountKey.focus();
 }
 
-// The player's sign-in: the kit's sheet, with the three wallet apps. No passkey for now.
+// The player's sign-in: the kit's sheet, with Berry Wallet and Nautilus. No passkey for now.
 const signinSheet = mountPlayerSignin(root, {
   name: GAME.name,
   passkey: false,
