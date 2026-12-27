@@ -66,8 +66,8 @@ export async function handleApi(req: Request, env: Env, now = Date.now(), ctx?: 
   // The PLAYER's sign-in (the kit's: a wallet app), on /api/signin and /api/signout.
   const signin = playerSignin(env, now);
 
-  // The wallet apps' routes: no cookie and no Origin (an app, or NanChat's relay server, posts them: not a browser page).
-  const walletPath = /^\/api\/signin\/nano\/[0-9a-f]{32}$/.test(path) || path === "/api/signin/nautilus" || path === "/api/signin/nanchat";
+  // The wallet apps' routes: no cookie and no Origin (an app posts them: not a browser page).
+  const walletPath = /^\/api\/signin\/nano\/[0-9a-f]{32}$/.test(path) || path === "/api/signin/nautilus";
   if (walletPath) {
     const answer = await signin.handle(req);
     if (answer) return answer;
