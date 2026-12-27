@@ -23,19 +23,19 @@
     "three": "0.186.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261006.1",
+    "@cloudflare/workers-types": "5.20261217.1",
     "@noble/curves": "2.5.0",
     "@noble/hashes": "2.5.0",
     "@types/node": "24.19.0",
     "@types/three": "0.186.0",
-    "miniflare": "5.20261006.1-alpha",
+    "miniflare": "5.20261217.1",
     "nanocurrency-web": "2.0.0",
     "typescript": "5.9.3",
-    "vite": "8.3.4",
+    "vite": "8.3.8",
     "vitest": "5.0.3",
-    "wrangler": "4.149.0"
+    "wrangler": "4.177.0"
   },
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.19"
   }
 }

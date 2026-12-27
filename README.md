@@ -105,7 +105,7 @@ plays the same.
   have 10 GB free or more before a game's first web build.
 - Unreal Engine 5.9.0 from the Epic Games Launcher, **with the web target platform added in the engine's Options**.
 - Visual Studio 2022 with the C++ game workloads, and Emscripten 6.0.10 exactly. `pc\setup.ps1` installs both.
-- Node.js 22.12 or later, for `web/` (tested with Node.js 24). Emscripten brings one and puts it on the path.
+- Node.js 22.19 or later, for `web/` (tested with Node.js 24). Emscripten brings one and puts it on the path.
 - A free Cloudflare account, when the game goes online.
 - A browser with WebGPU (Chrome, Edge, Safari 26).
 
@@ -151,6 +151,18 @@ versions that the tests ran with.
 - The `.wasm` file is about 146 MB (27 MB as Brotli). That is over the limit of a Worker's static files, so the build is
   served from a bucket.
 - A page must be cross-origin isolated (two headers) or the engine does not start. The Worker sends them.
+
+## An older copy of this starter
+
+A game made from an older copy of this starter does not get new tool versions by itself. Vite 8.3.0 to 8.3.6 has a
+critical fault in its development server ([GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)). In `web/`, run this line, then
+`npm run check`, then deploy:
+
+```sh
+npm install -D --save-exact vite@8.3.8 wrangler@4.177.0 miniflare@5.20261217.1 @cloudflare/workers-types@5.20261217.1
+```
+
+Wrangler 4.177.0 needs Node 22.19 or newer.
 
 ## Licence
 
