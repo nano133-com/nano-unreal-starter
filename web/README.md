@@ -342,8 +342,8 @@ and sends Nanoterra only a hash of it. You copy nothing. Press it again to make 
 that, take the `nanoterra` line out of `adminSigninOf` in `src/worker/admin.ts`.)
 
 **By hand**, if you want to: get the client id and the secret on the same page, put the id in `NANOTERRA_CLIENT_ID`
-(`wrangler.jsonc`) and add the secret with `npx wrangler secret put NANOTERRA_SECRET` (never in a file). What is set by
-hand wins over Connect my game.
+(`wrangler.jsonc`) and add the secret with `npx wrangler secret put NANOTERRA_SECRET` (never in a file). A secret that you
+set by hand wins over Connect my game.
 
 This part cannot be tried on this computer: Nanoterra calls your live game.
 
