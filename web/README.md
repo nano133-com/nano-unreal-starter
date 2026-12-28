@@ -331,12 +331,21 @@ game's C++ from every `.cpp` and `.h` file under `../Source`. A game that copied
 
 ## Sign in from Nanoterra
 
-The kit's part is `src/worker/nanoterra.ts`. It needs a client id (`NANOTERRA_CLIENT_ID` in `wrangler.jsonc`) and a
-secret (`NANOTERRA_SECRET`, a Cloudflare secret, never a file). The creator gets both on
-[nanoterra.party/launch](https://nanoterra.party/launch) after the game is online and sent. Until then
-`/nanoterra/start` answers 503 "not set up", and that is right. The listing file says `signin: "exchange"` before the
-two exist: the launch page reads the listing first, and gives the two after. So this part cannot be tried on this
-computer.
+The kit's part is `src/worker/nanoterra.ts`. A player who is signed in at nanoterra.party presses Play there and arrives
+here signed in. The game needs a client id and a secret for that. Until it has them `/nanoterra/start` answers 503 "not
+set up", and that is right. The listing file says `signin: "exchange"` before the two exist.
+
+**Connect my game** (kit 0.41.0). After the game is online and sent, press **Connect my game** on
+[nanoterra.party/launch](https://nanoterra.party/launch). The game makes its own secret, keeps it in its database (D1)
+and sends Nanoterra only a hash of it. You copy nothing. Press it again to make a new secret. `/admin` then offers
+"Continue with Nanoterra" too: your game trusts Nanoterra with its admin page, never with your money. (If you do not want
+that, take the `nanoterra` line out of `adminSigninOf` in `src/worker/admin.ts`.)
+
+**By hand**, if you want to: get the client id and the secret on the same page, put the id in `NANOTERRA_CLIENT_ID`
+(`wrangler.jsonc`) and add the secret with `npx wrangler secret put NANOTERRA_SECRET` (never in a file). What is set by
+hand wins over Connect my game.
+
+This part cannot be tried on this computer: Nanoterra calls your live game.
 
 ## Not here
 

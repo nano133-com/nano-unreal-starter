@@ -290,7 +290,9 @@ the page how the actor moves.
    that takes one. The game needs only a public `nano_` address (`RECEIVE_ADDRESS`).
 2. **Secrets** (`NANOTERRA_SECRET`, `TURNSTILE_SECRET`, `NODE_API_KEY`) go in Cloudflare with
    `npx wrangler secret put`, or in `web/.dev.vars` on this computer. Never in `wrangler.jsonc`, a source file, a
-   commit or a chat. `.dev.vars`, `.env` and `.wrangler` stay in `.gitignore`.
+   commit or a chat. `.dev.vars`, `.env` and `.wrangler` stay in `.gitignore`. "Connect my game" keeps the Nanoterra
+   secret in D1 (`meta`, row `nanoterra-pair`): never print or show that row, never log `env` after `withNanoterraPair`,
+   and keep that call before anything that reads the two settings (`web/src/worker/index.ts`).
 3. **The shop, the two sign-ins and the admin are the package's.** Use them from `@nano133/nanoterra`. Do not copy
    their code into the game, do not loosen their limits, and do not use the older package `@nano133/checkout`.
 4. **The admin's guard.** Only the owner, signed in from `/admin`, reads or changes anything under `/api/admin`: with the wallet of

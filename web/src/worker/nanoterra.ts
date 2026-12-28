@@ -7,15 +7,25 @@
 // Nanoterra said, and the screens' stylesheets. The shape is the nano133 game starter's src/worker/nanoterra.ts.
 //
 // The secret stays in the Worker: never put it in a page, a log or a message. It is not set in this repository at all:
-// until the owner lists the game on Nanoterra, the four routes answer "not set up".
+// until the owner connects the game, the four routes answer "not set up". The owner connects it with "Connect my game"
+// on nanoterra.party (the game then keeps the secret in D1), or sets the two settings by hand. index.ts reads the pair
+// with withNanoterraPair before anything reads those two.
 
 import { packedOf, type Connect, type Look, type PackedRecord, type Player } from "@nano133/nanoterra/connect";
-import { createWorkerConnect } from "@nano133/nanoterra/connect/worker";
-import type { Env } from "./env";
+import { createWorkerConnect, createWorkerConnectGame } from "@nano133/nanoterra/connect/worker";
+import { receiveAddress, type Env } from "./env";
 import { playerSignin } from "./player";
 
 /** The screens' look: the kit's stylesheet (the build copies it: vite.config.ts), then the game's own colours (public/nanoterra.css). */
 export const NANOTERRA_STYLESHEETS = ["/nanoterra-kit.css", "/nanoterra.css"];
+
+/**
+ * "Connect my game" (GET /nanoterra/connect, which Nanoterra calls after the creator's press): `handle(request)` gives
+ * null for any other path. `address` is the one that the listing file names.
+ */
+export function nanoterraConnectGame(env: Env, o: { fetch?: typeof fetch } = {}) {
+  return createWorkerConnectGame(env, { address: receiveAddress(env), fetch: o.fetch });
+}
 
 /** The four routes (/nanoterra/start, /callback, /confirm, /cancel): `handle(request)` answers them and gives null for any other path. */
 export function nanoterraConnect(env: Env, o: { now?: number; fetch?: typeof fetch } = {}): Connect {

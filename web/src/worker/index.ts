@@ -2,6 +2,7 @@
 // web build from the bucket. The shop's and the admin's own files (/shop, /admin/) are served by Cloudflare without it. The
 // API's shape is the nano133 game starter's src/worker/index.ts.
 
+import { withNanoterraPair } from "@nano133/nanoterra/connect/worker";
 import { SHOP_LIMITS } from "@nano133/nanoterra/shop/worker";
 import { GAME } from "../shared/game";
 import { adminHandler, adminSigninOf } from "./admin";
@@ -9,7 +10,7 @@ import { ADMIN_PATH, adminPage } from "./admin-page";
 import { receiveAddress, type Env } from "./env";
 import { serveGame } from "./game";
 import { fail, json, sameOrigin, secure, visitorIp } from "./http";
-import { nanoterraConnect, playerOf } from "./nanoterra";
+import { nanoterraConnect, nanoterraConnectGame, playerOf } from "./nanoterra";
 import { playerSignin, shopOf } from "./player";
 import { LIMITS, memoryLimit } from "./ratelimit";
 import { warm } from "./warm";
@@ -45,6 +46,8 @@ export function listing(env: Env, req: Request) {
 export async function handleApi(req: Request, env: Env, now = Date.now(), ctx?: Pick<ExecutionContext, "waitUntil">): Promise<Response> {
   const url = new URL(req.url);
   const path = url.pathname;
+  // The routes that read the Nanoterra pair get it here: set by hand, or the one that "Connect my game" stored.
+  if (path === "/api/config" || path.startsWith("/api/admin")) env = await withNanoterraPair(env);
   const ip = visitorIp(req);
   const method = req.method;
 
@@ -138,7 +141,9 @@ export default {
       // Sign in from Nanoterra: the kit's four routes (src/worker/nanoterra.ts), with their own policy on every page.
       if (path.startsWith("/nanoterra/")) {
         // The ADMIN's "Continue with Nanoterra" first: it comes back to the same callback, and takes only a sign-in that /admin started in this browser.
-        const answer = (await adminSigninOf(env).handle(req)) ?? (await nanoterraConnect(env).handle(req));
+        const paired = await withNanoterraPair(env);
+        // "Connect my game" (GET /nanoterra/connect) is between them: it is neither one's path.
+        const answer = (await adminSigninOf(paired).handle(req)) ?? (await nanoterraConnectGame(paired).handle(req)) ?? (await nanoterraConnect(paired).handle(req));
         if (answer) return secure(answer, false);
       }
       if (path === "/nano-game.json" && (req.method === "GET" || req.method === "HEAD")) {
