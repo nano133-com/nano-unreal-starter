@@ -4,7 +4,8 @@
 //                                 # and prints its address (usually http://127.0.0.1:8787)
 //   npm run down                  # stops it
 //   npm run down -- --port 8788   # stops whatever server of this computer listens on that port (an older one, or one
-//                                 # that another command window started)
+//                                 # that another command window started). Use it only for a server of this game: the
+//                                 # port can hold another game's.
 //
 // Why not `npm run dev` alone: that server ends with the command window, or with the AI helper's own command, that
 // started it. A person who says "show me my game" needs a server that still runs after the helper answers. And the
@@ -20,17 +21,21 @@
 
 import { execFileSync, spawn } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { sep } from "node:path";
 
 const WINDOWS = process.platform === "win32";
 const DIR = ".wrangler";
 const LOG = `${DIR}/dev-server.log`;
 const STATE = `${DIR}/dev-server.json`;
 const WAIT_MS = 180_000;
+// A server of this game runs its tools (wrangler, workerd) from this folder.
+const TOOLS = `${process.cwd()}${sep}node_modules${sep}`;
 
 const [action, ...rest] = process.argv.slice(2);
 const option = (name) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const powershell = (script) => execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { encoding: "utf8" }).trim();
+const powershell = (script) =>
+  execFileSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", script], { encoding: "utf8", maxBuffer: 32e6 }).trim();
 
 if (!existsSync("wrangler.jsonc")) {
   console.error("Run this in the game's web folder (the folder that holds wrangler.jsonc).");
@@ -81,49 +86,89 @@ function stopTree(pid) {
   }
 }
 
-/**
- * The processes that listen on a port of this computer, each with the chain of processes that started it: workerd,
- * wrangler and npm (both are node), and a shell only when its command line names wrangler or "npm run dev" (the shell
- * that npm starts for a script). The chain ends there, so a person's own command window is never in it.
- */
-function listeners(port) {
-  if (!/^\d{2,5}$/.test(String(port))) throw new Error("--port is a number");
-  if (WINDOWS) {
-    const out = powershell(
-      `$seen = @(); $ids = @(Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique); ` +
-        `foreach ($id in $ids) { $p = Get-CimInstance Win32_Process -Filter "ProcessId=$id"; ` +
-        `while ($p -and (($p.Name -match '^(workerd|node)\\.exe$') -or ($p.CommandLine -match 'wrangler|npm run dev')) -and ($seen -notcontains $p.ProcessId)) { $seen += $p.ProcessId; $p = Get-CimInstance Win32_Process -Filter "ProcessId=$($p.ParentProcessId)" } }; $seen -join ' '`,
-    );
-    return out.split(/\s+/).filter(Boolean).map(Number);
+/** Every process of this computer: its id, with its parent's id and its command line. */
+function processes() {
+  const out = WINDOWS
+    ? powershell(`Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.CommandLine)" }`)
+    : execFileSync("ps", ["-A", "-ww", "-o", "pid=,ppid=,command="], { encoding: "utf8", maxBuffer: 32e6 });
+  const table = new Map();
+  for (const line of out.split(/\r?\n/)) {
+    const [, id, parent, command] = line.match(/^\s*(\d+)\s+(\d+)\s+(.*)$/) ?? [];
+    if (id) table.set(Number(id), { parent: Number(parent), command });
   }
-  let ids = [];
+  return table;
+}
+
+/** The ids of the programs that listen on a port of this computer. */
+function owners(port) {
+  if (!/^\d{2,5}$/.test(String(port))) throw new Error("--port is a number");
+  let out = "";
   try {
-    ids = execFileSync("lsof", ["-ti", `tcp:${port}`, "-sTCP:LISTEN"], { encoding: "utf8" }).split(/\s+/).filter(Boolean).map(Number);
+    out = WINDOWS
+      ? powershell(`Get-NetTCPConnection -LocalPort ${port} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique`)
+      : execFileSync("lsof", ["-ti", `tcp:${port}`, "-sTCP:LISTEN"], { encoding: "utf8" });
   } catch {
     return [];
   }
-  const seen = [];
-  for (let id of ids) {
-    while (id > 1 && !seen.includes(id)) {
-      let line;
-      try {
-        line = execFileSync("ps", ["-o", "ppid=,command=", "-p", String(id)], { encoding: "utf8" }).trim();
-      } catch {
-        break;
-      }
-      const [, parent, command] = line.match(/^(\d+)\s+(.*)$/s) ?? [];
-      if (!command || !(/^\S*(workerd|node)(\s|$)/.test(command) || /wrangler|npm run dev/.test(command))) break;
-      seen.push(id);
-      id = Number(parent);
-    }
-  }
+  return out.split(/\s+/).filter(Boolean).map(Number);
+}
+
+/**
+ * The processes that listen on a port, each as the chain of processes that started it: workerd, wrangler and npm (both
+ * are node), and a shell only when its command line names wrangler or "npm run dev" (the shell that npm starts for a
+ * script). The chain ends there, so a person's own command window is never in it.
+ */
+function chains(port, table) {
+  const server = /^("[^"]*[\\/](workerd|node)(\.exe)?"|\S*(workerd|node)(\.exe)?)(\s|$)|wrangler|npm run dev/i;
+  return owners(port).map((first) => {
+    const chain = [];
+    for (let id = first; id > 1 && !chain.includes(id) && server.test(table.get(id)?.command ?? ""); id = table.get(id).parent) chain.push(id);
+    return chain;
+  });
+}
+
+/** A process and every process that it started. */
+function tree(table, pid, seen = new Set()) {
+  if (seen.has(pid)) return seen;
+  seen.add(pid);
+  for (const [id, p] of table) if (p.parent === pid) tree(table, id, seen);
   return seen;
+}
+
+/** Is one of these a process of this game? Windows does not compare the case of a path. */
+function fromHere(table, ids) {
+  const low = (s) => (WINDOWS ? s.toLowerCase() : s);
+  return [...ids].some((id) => low(table.get(id)?.command ?? "").includes(low(TOOLS)));
+}
+
+/**
+ * Stops the server that the state file names, and nothing else. The file can be old: by now its process id and its port
+ * can be another program's, so a process is stopped only when it, or one that it started, runs this game's tools.
+ * Answers false when no such process ran.
+ */
+async function stopRecorded(s) {
+  let stopped = false;
+  let table = processes();
+  if (fromHere(table, tree(table, s.pid))) {
+    stopTree(s.pid);
+    stopped = true;
+  }
+  // A part of the chain can outlive its top (a top that ended first): the port tells.
+  await sleep(500);
+  table = processes();
+  for (const chain of chains(new URL(s.address).port, table)) {
+    if (!fromHere(table, chain)) continue;
+    for (const id of chain.reverse()) stopTree(id);
+    stopped = true;
+  }
+  rmSync(STATE, { force: true });
+  return stopped;
 }
 
 async function down() {
   const port = option("--port");
   if (port) {
-    const ids = listeners(port);
+    const ids = chains(port, processes()).flat();
     if (!ids.length) return console.log(`Nothing listens on port ${port}.`);
     // The top of the chain first: its children go with it on Windows.
     for (const id of ids.reverse()) stopTree(id);
@@ -132,14 +177,8 @@ async function down() {
     return console.log(`Stopped the server on port ${port}.`);
   }
   const s = state();
-  if (!s) return console.log("No server of this game is on record. (An older one? npm run down -- --port 8787)");
-  const port2 = new URL(s.address).port;
-  stopTree(s.pid);
-  // A part of the chain can outlive its top (a top that ended first): the port tells.
-  await sleep(500);
-  for (const id of listeners(port2).reverse()) stopTree(id);
-  rmSync(STATE, { force: true });
-  console.log(`Stopped the server (${s.address}).`);
+  if (!s) return console.log("No server of this game is on record.");
+  console.log((await stopRecorded(s)) ? `Stopped the server (${s.address}).` : "No server of this game runs any more. Its old record is removed.");
 }
 
 function start() {
@@ -162,13 +201,7 @@ function start() {
 
 async function up() {
   const old = state();
-  if (old) {
-    stopTree(old.pid);
-    await sleep(500);
-    for (const id of listeners(new URL(old.address).port).reverse()) stopTree(id);
-    rmSync(STATE, { force: true });
-    console.log(`Stopped the older server (${old.address}).`);
-  }
+  if (old && (await stopRecorded(old))) console.log(`Stopped the older server (${old.address}).`);
   const pid = start();
   const began = Date.now();
   let address = null;
@@ -187,7 +220,7 @@ async function up() {
   }
   writeFileSync(STATE, JSON.stringify({ pid, address, started: new Date().toISOString() }, null, 2) + "\n");
   console.log(`The game runs at ${address} (process ${pid}). It keeps running. Stop it with: npm run down`);
-  if (!address.endsWith(":8787")) console.log("That is not port 8787: another server holds it. To stop that one: npm run down -- --port 8787");
+  if (!address.endsWith(":8787")) console.log("That is not port 8787: another program holds 8787 (another game, or other work). Leave it, and use the address above.");
 }
 
 if (action === "up") await up();

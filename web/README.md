@@ -62,10 +62,10 @@ Windows it listens on `127.0.0.1` only (IPv4), so a program that forwards a port
 `localhost`. In a browser on the same computer both addresses open the game.
 
 `npm run up` runs `npm run dev` (the build of the shop and the admin, the local database's tables, the Worker) as a
-process of its own: it still runs after the command window, or the AI helper, that started it ends. It stops this
-game's older server first, so there is one server and it has the newest build. Its output is in
-`.wrangler/dev-server.log`. `npm run down -- --port 8787` stops a server that another window started. `npm run dev`
-alone still works: it runs in the window, and it ends with it.
+process of its own: it still runs after the command window, or the AI helper, that started it ends. It stops this game's
+older server first, so there is one server and it has the newest build. Its output is in `.wrangler/dev-server.log`.
+`npm run down -- --port 8787` stops the server on that port, also one that another window started. Use it only when that
+server is this game's. `npm run dev` alone still works: it runs in the window, and it ends with it.
 
 `npm run game` can run while the server runs, and the server then gives the new build with no new start. **After
 `npm run build` or `npm run check`, start the server again (`npm run up`).** Both empty `dist/client` and write it
